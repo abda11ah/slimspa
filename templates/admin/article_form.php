@@ -1,0 +1,31 @@
+<h2><?= $e($t($article ? 'edit_article' : 'new_article')) ?></h2>
+<?php if (!empty($error)): ?>
+  <p role="alert" data-variant="danger"><?= $e($error) ?></p>
+<?php endif; ?>
+<form method="post" action="<?= $article ? '/admin/articles/' . (int) $article['id'] : '/admin/articles' ?>?lang=<?= $e($locale) ?>">
+  <input type="hidden" name="_csrf" value="<?= $e($csrf) ?>">
+  <div data-field>
+    <label for="title"><?= $e($t('title')) ?></label>
+    <input id="title" name="title" required value="<?= $e($old['title'] ?? '') ?>">
+  </div>
+  <div data-field>
+    <label for="slug"><?= $e($t('slug')) ?></label>
+    <input id="slug" name="slug" value="<?= $e($old['slug'] ?? '') ?>">
+  </div>
+  <div data-field>
+    <label for="category_id"><?= $e($t('category')) ?></label>
+    <select id="category_id" name="category_id" required>
+      <option value=""><?= $e($t('choose_category')) ?></option>
+      <?php foreach ($categories as $cat): ?>
+        <option value="<?= (int) $cat['id'] ?>" <?= ((string) ($old['category_id'] ?? '') === (string) $cat['id']) ? 'selected' : '' ?>><?= $e($cat['name']) ?></option>
+      <?php endforeach; ?>
+    </select>
+  </div>
+  <div data-field>
+    <label for="body"><?= $e($t('body')) ?></label>
+    <input id="body" type="hidden" name="body" value="<?= $e($old['body_html'] ?? '') ?>">
+    <trix-editor input="body"></trix-editor>
+  </div>
+  <button type="submit"><?= $e($t('save')) ?></button>
+  <a href="/admin/articles?lang=<?= $e($locale) ?>"><?= $e($t('cancel')) ?></a>
+</form>

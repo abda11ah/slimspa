@@ -1,0 +1,15 @@
+{
+	frankenphp
+	admin off
+}
+
+:8080 {
+	root * /app/public
+	encode zstd gzip
+	php_server {
+		worker {
+			file /app/index.php
+			match *
+		}
+	}
+}

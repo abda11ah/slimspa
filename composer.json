@@ -1,0 +1,25 @@
+{
+  "name": "slimspa/blog-cms",
+  "description": "Lightweight multilingual blog CMS (Slim 4 + FrankenPHP + SQLite/MariaDB)",
+  "type": "project",
+  "license": "MIT",
+  "require": {
+    "php": ">=8.2",
+    "ext-pdo": "*",
+    "ext-mbstring": "*",
+    "ext-dom": "*",
+    "slim/slim": "^4.16",
+    "slim/psr7": "^1.9"
+  },
+  "autoload": {
+    "psr-4": {
+      "BlogCms\\": "src/"
+    },
+    "files": [
+      "src/helpers.php"
+    ]
+  },
+  "config": {
+    "sort-packages": true
+  }
+}

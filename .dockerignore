@@ -1,0 +1,13 @@
+.git
+.cwf
+.cwf-skills
+.cwf-rules
+.cwf-agents
+.claude
+.githooks
+implementation-guide
+storage/database.sqlite
+storage/database.php
+storage/secrets.php
+vendor
+tests

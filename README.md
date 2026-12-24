@@ -1,0 +1,116 @@
+# Blog CMS
+
+Lightweight multilingual (French / English) blog CMS built as a server-rendered
+Single Page Application shell using **Slim 4**, **FrankenPHP** (worker mode),
+**SQLite** (default) or **MariaDB**, **Mujs.js** partial navigation, **oat.ink**
+themes, **Trix** rich text, **APCu**-cached translations, and a closure-table
+category hierarchy with a hCaptcha-protected public comment form.
+
+## Requirements
+
+- PHP 8.2+ CLI with `pdo_sqlite`, `pdo_mysql` (optional), `mbstring`, `dom`,
+  `curl`, and `apcu` (recommended; translations fall back to per-request memory
+  without it)
+- Composer
+- Docker (only for the FrankenPHP deployment; local tests do not need it)
+
+## Setup
+
+```bash
+composer install
+php bin/db-init.php sqlite
+```
+
+`bin/db-init.php` applies `config/schema.sql` and `config/init.sql`, creates
+`storage/database.sqlite` and `storage/database.php` (mode `0600` in a `0700`
+directory). Default seed data creates the admin user `admin` / `admin123`, the
+`fr` and `en` language files, sample categories and articles, and default
+settings. Re-running `php bin/db-init.php sqlite` on an existing database is
+refused unless `--force` is given (which reinitialises it).
+
+### MariaDB
+
+Create a database and user, set the connection fields in `storage/database.php`
+(or from the admin Settings page), then apply the MariaDB scripts:
+
+```bash
+mysql -u blogcms -p blogcms < config/schema.mariadb.sql
+mysql -u blogcms -p blogcms < config/init.mariadb.sql
+```
+
+Or run `php bin/db-init.php mariadb` after filling `storage/database.php`.
+Switching back to SQLite is always possible by editing `storage/database.php`
+(restore `'driver' => 'sqlite'`) even when MariaDB is unreachable.
+
+### Run locally (PHP built-in server)
+
+```bash
+php -d apc.enable_cli=1 -S 127.0.0.1:8080 -t public index.php
+```
+
+Open http://127.0.0.1:8080/ for the public site and
+http://127.0.0.1:8080/admin/login for the admin panel (`admin` / `admin123`).
+The document root is `public/`; `index.php` is the front controller and worker
+entry, and PHP's built-in server serves `public/assets/*` directly.
+
+### Run with Docker (FrankenPHP worker mode)
+
+```bash
+docker compose up --build
+```
+
+The image is based on `dunglas/frankenphp:1-php8.4-alpine` with
+`APP_ENV=production`. The Caddyfile roots at `/app/public` (serving static
+assets directly) and configures the FrankenPHP worker at `/app/index.php` with
+`match *` so non-static requests run through `index.php` in worker mode.
+`storage/` and `lang/` are mounted for persistence and admin edits.
+
+## Features
+
+- **Admin**: `/admin/login`, dashboard, category tree CRUD (unlimited nesting,
+  closure-table breadcrumbs, cycle and delete guards), article CRUD with Trix,
+  translation editor, theme switcher (`default`, `light`, `dark`, `sepia`,
+  `ocean`, `forest`), CAPTCHA settings, database switch, password change.
+- **Public SPA**: `/`, `/category/{slug}`, `/article/{slug}`; Mujs.js sends
+  `X-Requested-With: XMLHttpRequest`, and the server returns `<title>` plus the
+  `#app` fragment for those requests and the full shell otherwise. Failed
+  fragment requests keep Mujs.js' native error fallback enabled.
+- **Comments**: validation, server-side CAPTCHA verification (hCaptcha by
+  default, `test` provider only when `APP_ENV=test`), fail-closed when
+  unconfigured or the verification call fails.
+- **i18n**: `lang/fr.php` / `lang/en.php` editable from the admin panel, served
+  through APCu (60 s TTL, invalidated on save), `?lang=fr|en` locale selection
+  with French default and missing-key fallback to the other locale then the key.
+- **Security**: authenticated admin routes, CSRF tokens on admin mutations,
+  session ID regeneration, idle (30 min) and absolute (8 h) expiration,
+  `password_hash(PASSWORD_DEFAULT)`, login throttling (5 failures / 15 min lock),
+  HTML escaping, full rich-text allow-list on save and render, write-only
+  secrets, owner-only (`0600`/`0700`) storage files, production-safe errors.
+  `APP_ENV` is a closed set (`production`, `development`, `test`); unset or
+  unrecognised values behave as production.
+
+## Tests
+
+```bash
+php tests/run.php
+```
+
+The single command runs unit checks (repositories/closure table, slug, rich
+text, translations and cache façade/APCu, CAPTCHA, database config switching)
+and HTTP integration checks against a PHP built-in server with isolated
+temporary config/lang/storage copies, plus the worker-mode stub check and
+static Docker/Caddyfile checks. No Docker daemon, live hCaptcha or MariaDB
+server is required.
+
+## Project layout
+
+- `index.php` — front controller / FrankenPHP worker entry
+- `src/` — Slim app, controllers, repositories, services, sanitizer, captcha
+- `templates/` — public and admin PHP templates
+- `public/assets/` — vendored `mu.min.js`, `mu-setup.js`, `oat.min.css/.js`,
+  `trix.js/.css`, `app.css`
+- `config/` — SQL schema/seed scripts (SQLite and MariaDB)
+- `lang/` — editable language files
+- `storage/` — runtime database/config/secrets (git-ignored, owner-only)
+- `tests/run.php` — test suite
+- `Dockerfile`, `docker-compose.yml`, `Caddyfile` — FrankenPHP deployment

@@ -1,0 +1,62 @@
+<?php
+
+declare(strict_types=1);
+
+namespace BlogCms;
+
+class Settings
+{
+    public const DEFAULTS = [
+        'theme' => 'default',
+        'captcha_provider' => '',
+        'captcha_site_key' => '',
+    ];
+
+    public function __construct(private readonly Database $db)
+    {
+    }
+
+    /** @return array<string, string> */
+    public function all(): array
+    {
+        $rows = $this->db->fetchAll('SELECT key, value FROM settings');
+        $out = self::DEFAULTS;
+        foreach ($rows as $row) {
+            if (is_string($row['key'] ?? null)) {
+                $out[$row['key']] = (string) ($row['value'] ?? '');
+            }
+        }
+        return $out;
+    }
+
+    public function get(string $key, ?string $default = null): string
+    {
+        $all = $this->all();
+        if (array_key_exists($key, $all)) {
+            return $all[$key];
+        }
+        return $default ?? (self::DEFAULTS[$key] ?? '');
+    }
+
+    public function set(string $key, string $value): void
+    {
+        $updated = $this->db->execute('UPDATE settings SET value = ? WHERE key = ?', [$value, $key]);
+        if ($updated === 0) {
+            $exists = $this->db->fetchOne('SELECT key FROM settings WHERE key = ?', [$key]);
+            if ($exists === null) {
+                $this->db->execute('INSERT INTO settings (key, value) VALUES (?, ?)', [$key, $value]);
+            }
+        }
+    }
+
+    /** @return list<string> */
+    public static function themes(): array
+    {
+        return ['default', 'light', 'dark', 'sepia', 'ocean', 'forest'];
+    }
+
+    public static function resolveTheme(?string $value): string
+    {
+        return in_array($value, self::themes(), true) ? (string) $value : 'default';
+    }
+}
