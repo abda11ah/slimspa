@@ -1,0 +1,69 @@
+#!/usr/bin/env perl
+#
+# stop-stale-status-detector — Stop event hook for CWF
+#
+# Detects wf files modified since last commit whose Status field is stale:
+# the template default "Backlog", or any value outside the canonical status
+# set (e.g. a hand-typed "Design"/"Implemented" leak). Valid in-progress
+# statuses (In Progress, Testing) on files you are actively editing are left
+# alone. Emits a systemMessage warning.
+#
+# Fires on every agent stop (including /clear, resume, compact).
+# Must always exit 0 — non-zero causes error display to user.
+
+use strict;
+use warnings;
+use utf8;
+use FindBin;
+use lib "$FindBin::Bin/../../lib";
+
+use CWF::TaskState qw(status_get status_is_valid);
+use CWF::Common qw(capture_git);
+use CWF::IO qw(display init_script);
+use JSON::PP ();
+init_script();
+
+# A broken task tree must not change this hook's exit code (Task 289.2).
+{ no warnings 'once'; $CWF::TaskPath::TRAP_BROKEN_TREE = 1 }
+
+# Flag a changed phase file's status as needing attention: the template
+# default Backlog, or any non-canonical value (an invalid enum leak such as
+# Design/Requirements/Implemented). Valid in-progress values pass. Kept as a
+# named predicate so it can be unit-tested (t/status-terminality.t).
+sub is_flaggable {
+    my $status = shift // '';
+    return $status eq 'Backlog' || !status_is_valid($status);
+}
+
+# Only run the detector when executed directly; `do`/`require` (the test)
+# loads is_flaggable without running the git-diff scan.
+unless (caller) {
+    # Always exit 0 — wrap everything in eval
+    eval {
+        my ($out) = capture_git({ stderr => 'discard' },
+            'diff', 'HEAD', '--name-only', '-z', '--', 'implementation-guide/*/[a-j]-*.md');
+        my @changed = grep { length && -f $_ } split /\0/, $out;
+
+        exit 0 unless @changed;
+
+        my @stale;
+        for my $file (@changed) {
+            my $status = status_get($file);
+            push @stale, $file if is_flaggable($status);
+        }
+
+        exit 0 unless @stale;
+
+        # Cap at 3 files reported
+        my @display = map { m{([^/]+)$} ? $1 : $_ } @stale[0 .. ($#stale > 2 ? 2 : $#stale)];
+        my $msg = display(join(', ', @display));
+        $msg .= " +@{[$#stale - 2]} more" if @stale > 3;
+
+        # Encoded, never spliced: a file name may hold `"` or `\`.
+        print JSON::PP->new->encode({ systemMessage => "\x{26a0} Stale status: $msg needs a valid status" }), "\n";
+    };
+
+    exit 0;
+}
+
+1;
