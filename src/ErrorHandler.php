@@ -42,6 +42,12 @@ class ErrorHandler
     {
         $locale = $this->rt->localeFromRequest($request);
         $theme = Settings::resolveTheme(null);
+        try {
+            // Keep the saved global theme on 404/error pages; fall back to the
+            // default only when the database/settings are unavailable (e.g. 500).
+            $theme = $this->rt->pageTheme();
+        } catch (\Throwable) {
+        }
         $partial = $this->rt->wantsPartial($request);
         $html = $this->rt->view()->errorPage($message, $status, $locale, $theme, $partial);
         return $this->rt->htmlResponse($html, $status);
