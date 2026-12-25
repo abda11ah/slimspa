@@ -32,7 +32,15 @@
   <div data-field>
     <span class="field-label"><?= $e($t('body')) ?></span>
     <input id="body" type="hidden" name="body" value="<?= $e($old['body_html'] ?? '') ?>">
-    <trix-editor input="body" aria-label="<?= $e($t('body')) ?>"></trix-editor>
+    <?php $trixLabels = json_encode([
+      'source' => $t('trix_source'),
+      'source_hint' => $t('trix_source_hint'),
+      'insert_image' => $t('trix_insert_image'),
+      'invalid_image' => $t('trix_image_invalid'),
+      'upload_failed' => $t('upload_failed'),
+    ], JSON_UNESCAPED_UNICODE); ?>
+    <trix-editor input="body" aria-label="<?= $e($t('body')) ?>" data-trix-labels="<?= $e($trixLabels) ?>" data-trix-upload-url="<?= $e('/admin/trix-upload?lang=' . $locale) ?>"></trix-editor>
+    <input type="file" class="trix-image-upload-input visually-hidden" accept="image/png,image/jpeg,image/gif,image/webp" tabindex="-1" aria-label="<?= $e($t('trix_insert_image')) ?>">
   </div>
   <div class="hstack">
     <button type="submit"><?= $e($t('save')) ?></button>

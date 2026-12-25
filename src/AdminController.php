@@ -13,6 +13,7 @@ class AdminController
 {
     private const MAX_LOGO_BYTES = 2 * 1024 * 1024;
     private const MAX_DOWNLOAD_BYTES = 20 * 1024 * 1024;
+    private const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 
     public function __construct(private readonly Runtime $rt)
     {
@@ -61,6 +62,59 @@ class AdminController
             return $this->jsonResponse(['slug' => '', 'error' => $e->getMessage()], 422);
         }
         return $this->jsonResponse(['slug' => $slug]);
+    }
+
+    /**
+     * AJAX image upload for the Trix "insert image" toolbar button. Stores
+     * validated raster images under storage/uploads and returns their URL so
+     * Trix can attach them and persist them in the rendered article/page HTML.
+     */
+    public function uploadTrixImage(Request $request, Response $response): Response
+    {
+        $locale = $this->rt->localeFromRequest($request);
+        $t = $this->rt->translations();
+        $file = $this->uploadedFile($request, 'file');
+        if ($file === null || $file->getError() === UPLOAD_ERR_NO_FILE) {
+            return $this->jsonResponse(['error' => $t->get('file_required', $locale)], 422);
+        }
+        if ($file->getError() !== UPLOAD_ERR_OK) {
+            return $this->jsonResponse(['error' => $t->get('upload_failed', $locale)], 422);
+        }
+        $size = (int) $file->getSize();
+        if ($size <= 0 || $size > self::MAX_IMAGE_BYTES) {
+            return $this->jsonResponse(['error' => $t->get('file_too_large', $locale)], 422);
+        }
+        $tmp = $file->getStream()->getMetadata('uri');
+        $info = is_string($tmp) && is_file($tmp) ? @getimagesize($tmp) : false;
+        $types = [
+            IMAGETYPE_JPEG => ['jpg', 'image/jpeg'],
+            IMAGETYPE_PNG => ['png', 'image/png'],
+            IMAGETYPE_GIF => ['gif', 'image/gif'],
+            IMAGETYPE_WEBP => ['webp', 'image/webp'],
+        ];
+        $imageType = is_array($info) ? (int) ($info[2] ?? 0) : 0;
+        if (!isset($types[$imageType])) {
+            return $this->jsonResponse(['error' => $t->get('trix_image_invalid', $locale)], 422);
+        }
+        $dir = $this->rt->config->uploadsDir();
+        if (!is_dir($dir) && !mkdir($dir, 0700, true) && !is_dir($dir)) {
+            return $this->jsonResponse(['error' => $t->get('upload_failed', $locale)], 422);
+        }
+        $filename = 'trix-' . bin2hex(random_bytes(12)) . '.' . $types[$imageType][0];
+        try {
+            $file->moveTo($dir . '/' . $filename);
+        } catch (\Throwable) {
+            return $this->jsonResponse(['error' => $t->get('upload_failed', $locale)], 422);
+        }
+        @chmod($dir . '/' . $filename, 0640);
+        $url = '/media/' . $filename;
+        return $this->jsonResponse([
+            'url' => $url,
+            'href' => $url,
+            'filename' => $filename,
+            'content_type' => $types[$imageType][1],
+            'size' => $size,
+        ]);
     }
 
     /** @return array<string, string> */
@@ -527,12 +581,34 @@ class AdminController
     public function pageDelete(Request $request, Response $response, array $args): Response
     {
         $id = (int) $args['id'];
-        if ($this->rt->pages()->find($id) === null) {
+        $page = $this->rt->pages()->find($id);
+        if ($page === null) {
             throw new NotFoundException($this->rt->translations()->get('page_not_found', $this->rt->localeFromRequest($request)));
         }
         $this->rt->pages()->delete($id);
+        $this->deleteLinkedMedia((string) ($page['body_html'] ?? ''));
         $this->flash('success', $this->rt->translations()->get('deleted', $this->rt->localeFromRequest($request)));
         return redirect($response, '/admin/pages?lang=' . rawurlencode($this->rt->localeFromRequest($request)));
+    }
+
+    /**
+     * Remove uploaded Trix images referenced by a deleted page from
+     * storage/uploads (only files following our generated trix-* pattern).
+     */
+    private function deleteLinkedMedia(string $html): void
+    {
+        if ($html === '' || !preg_match_all('~/media/(trix-[a-f0-9]{24}\.(?:jpe?g|png|gif|webp))~i', $html, $matches)) {
+            return;
+        }
+        foreach (array_unique($matches[1]) as $filename) {
+            if (!preg_match('/^trix-[a-f0-9]{24}\.(?:jpe?g|png|gif|webp)$/i', $filename)) {
+                continue;
+            }
+            $path = $this->rt->config->uploadsDir() . '/' . $filename;
+            if (is_file($path)) {
+                @unlink($path);
+            }
+        }
     }
 
     // ---- Downloads ----------------------------------------------------------

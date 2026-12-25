@@ -27,12 +27,14 @@ class AppFactory
         $app->get('/downloads', [$public, 'downloads']);
         $app->get('/downloads/{id:[0-9]+}/file', [$public, 'downloadFile']);
         $app->get('/site/logo', [$public, 'logo']);
+        $app->get('/media/{filename:[A-Za-z0-9._-]+}', [$public, 'media']);
         $app->post('/article/{slug}/comment', [$public, 'comment']);
 
         $app->get('/admin/login', [$admin, 'loginForm']);
         $app->post('/admin/login', [$admin, 'login']);
         $app->post('/admin/logout', [$admin, 'logout']);
         $app->get('/admin/slug', [$admin, 'slugAutocomplete']);
+        $app->post('/admin/trix-upload', [$admin, 'uploadTrixImage']);
         $app->get('/admin', [$admin, 'dashboard']);
 
         $app->get('/admin/categories', [$admin, 'categories']);

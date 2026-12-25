@@ -68,6 +68,28 @@ class RichText
                 $node->removeChild($child);
                 continue;
             }
+            if ($tag === 'figure' && $child->hasAttribute('data-trix-attachment')) {
+                // Trix wraps uploaded images in attachment figures with a
+                // download link and caption; keep only the clean <img src>.
+                $img = $child->getElementsByTagName('img')->item(0);
+                if ($img instanceof DOMElement && $child->ownerDocument !== null) {
+                    $clean = $child->ownerDocument->createElement('img');
+                    foreach (['src', 'alt', 'title'] as $attr) {
+                        if ($img->hasAttribute($attr)) {
+                            $clean->setAttribute($attr, $img->getAttribute($attr));
+                        }
+                    }
+                    self::cleanAttributes($clean, 'img');
+                    if ($clean->hasAttribute('src')) {
+                        $node->replaceChild($clean, $child);
+                    } else {
+                        $node->removeChild($child);
+                    }
+                } else {
+                    $node->removeChild($child);
+                }
+                continue;
+            }
             if (!in_array($tag, self::ALLOWED_TAGS, true)) {
                 self::cleanChildren($child);
                 while ($child->firstChild !== null) {
@@ -110,8 +132,12 @@ class RichText
             return false;
         }
         $trimmed = preg_replace('/[\x00-\x20]+/', '', $url) ?? $url;
-        if ($trimmed === '' || $trimmed[0] === '/' || $trimmed[0] === '\\') {
+        if ($trimmed === '' || $trimmed[0] === '\\') {
             return false;
+        }
+        if ($trimmed[0] === '/') {
+            // Local uploaded media (e.g. /media/trix-...) is allowed for img src.
+            return !$allowMailto && !str_starts_with($trimmed, '//');
         }
         if (!preg_match('/^([a-zA-Z][a-zA-Z0-9+.-]*):/', $trimmed, $m)) {
             return false;

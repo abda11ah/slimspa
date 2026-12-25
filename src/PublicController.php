@@ -246,6 +246,26 @@ class PublicController
         return $res->withHeader('Content-Type', $mime)->withHeader('Cache-Control', 'public, max-age=3600');
     }
 
+    public function media(Request $request, Response $response, array $args): Response
+    {
+        $filename = (string) ($args['filename'] ?? '');
+        if (!preg_match('/^trix-[a-f0-9]{24}\.(?:jpg|jpeg|png|gif|webp)$/', $filename)) {
+            throw new NotFoundException('Image not found.');
+        }
+        $path = $this->rt->config->uploadsDir() . '/' . $filename;
+        if (!is_file($path)) {
+            throw new NotFoundException('Image not found.');
+        }
+        $info = @getimagesize($path);
+        $mime = is_array($info) && isset($info['mime']) ? (string) $info['mime'] : 'application/octet-stream';
+        $res = new SlimResponse();
+        $res->getBody()->write((string) file_get_contents($path));
+        return $res
+            ->withHeader('Content-Type', $mime)
+            ->withHeader('Cache-Control', 'public, max-age=31536000, immutable')
+            ->withHeader('X-Content-Type-Options', 'nosniff');
+    }
+
     public function comment(Request $request, Response $response, array $args): Response
     {
         $locale = $this->rt->localeFromRequest($request);

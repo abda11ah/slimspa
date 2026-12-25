@@ -138,4 +138,12 @@ return array (
   'view_site' => 'View site',
   'yes' => 'Yes',
   'website' => 'Website',
+  'trix_source' => 'HTML source',
+  'trix_source_hint' => 'Edit the HTML source, then click HTML source again to return to the editor.',
+  'trix_insert_image' => 'Insert image',
+  'trix_image_url' => 'Image URL',
+  'trix_image_alt' => 'Alt text',
+  'trix_insert' => 'Insert',
+  'trix_image_url_invalid' => 'Image URL must start with http:// or https://',
+  'trix_image_invalid' => 'The image must be a PNG, JPEG, GIF or WebP file.',
 );

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= $e($title) ?> — Admin</title>
+<meta name="csrf-token" content="<?= $e($csrf) ?>">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
 <link rel="stylesheet" href="/assets/oat.min.css">
 <link rel="stylesheet" href="/assets/app.css">

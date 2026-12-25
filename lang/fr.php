@@ -138,4 +138,12 @@ return array (
   'view_site' => 'Voir le site',
   'website' => 'Site web',
   'yes' => 'Oui',
+  'trix_source' => 'Source HTML',
+  'trix_source_hint' => 'Modifiez le code HTML puis cliquez à nouveau sur Source HTML pour revenir à l’éditeur.',
+  'trix_insert_image' => 'Insérer une image',
+  'trix_image_url' => 'URL de l’image',
+  'trix_image_alt' => 'Texte alternatif',
+  'trix_insert' => 'Insérer',
+  'trix_image_url_invalid' => 'L’URL de l’image doit commencer par http:// ou https://',
+  'trix_image_invalid' => 'L’image doit être un fichier PNG, JPEG, GIF ou WebP.',
 );

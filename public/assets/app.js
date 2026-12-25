@@ -108,6 +108,282 @@
     }
   }, true);
 
+  // ---- Trix editor customization -------------------------------------------
+  // Remove the attachment button; allow only raster image attachments and
+  // upload them via AJAX to storage. Add custom toolbar buttons for editing
+  // the HTML source and inserting an image from a local upload.
+  var TRIX_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+  var trixFallbackLabels = {
+    source: 'HTML source',
+    source_hint: 'Edit the HTML source, then click HTML source again to return to the editor.',
+    insert_image: 'Insert image',
+    invalid_image: 'The image must be a PNG, JPEG, GIF or WebP file.',
+    upload_failed: 'Image upload failed.'
+  };
+  function getTrixLabels(editor) {
+    var labels = {};
+    try {
+      labels = JSON.parse(editor.getAttribute('data-trix-labels') || '{}');
+    } catch (e) {
+      labels = {};
+    }
+    return Object.assign({}, trixFallbackLabels, labels);
+  }
+  function notifyTrixError(message) {
+    if (window.ot && typeof window.ot.toast === 'function') {
+      window.ot.toast(message, '', { variant: 'danger' });
+    } else {
+      window.alert(message);
+    }
+  }
+  function createTrixToolbarButton(action, className, text, title) {
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'trix-button ' + className;
+    button.setAttribute('data-trix-action', action);
+    button.title = title;
+    button.setAttribute('aria-label', title);
+    button.textContent = text;
+    return button;
+  }
+  function trixSourceState(editor) {
+    if (editor._trixSource) {
+      return editor._trixSource;
+    }
+    var labels = getTrixLabels(editor);
+    var wrap = document.createElement('div');
+    wrap.className = 'trix-source-wrap';
+    wrap.hidden = true;
+    var textarea = document.createElement('textarea');
+    textarea.className = 'trix-source-editor';
+    textarea.rows = 14;
+    textarea.spellcheck = false;
+    textarea.setAttribute('aria-label', labels.source);
+    var hint = document.createElement('small');
+    hint.className = 'trix-source-hint';
+    hint.textContent = labels.source_hint;
+    wrap.appendChild(textarea);
+    wrap.appendChild(hint);
+    editor.parentNode.insertBefore(wrap, editor.nextSibling);
+    var state = { wrap: wrap, textarea: textarea, button: null };
+    editor._trixSource = state;
+    var form = editor.closest('form');
+    if (form && !form._trixSourceSubmitBound) {
+      form._trixSourceSubmitBound = true;
+      form.addEventListener('submit', function () {
+        form.querySelectorAll('trix-editor').forEach(function (ed) {
+          var st = ed._trixSource;
+          if (st && !st.wrap.hidden) {
+            var html = st.textarea.value;
+            if (ed.editor && typeof ed.editor.loadHTML === 'function') {
+              ed.editor.loadHTML(html);
+            }
+            if (ed.inputElement) {
+              ed.inputElement.value = html;
+            }
+          }
+        });
+      });
+    }
+    return state;
+  }
+  function closeTrixSource(editor, state) {
+    var html = state.textarea.value;
+    if (editor.editor && typeof editor.editor.loadHTML === 'function') {
+      editor.editor.loadHTML(html);
+    }
+    if (editor.inputElement) {
+      editor.inputElement.value = html;
+    }
+    state.wrap.hidden = true;
+    editor.hidden = false;
+    if (state.button) {
+      state.button.classList.remove('trix-active');
+    }
+  }
+  function toggleTrixSource(editor, button) {
+    var state = trixSourceState(editor);
+    state.button = button;
+    if (state.wrap.hidden) {
+      state.textarea.value = editor.inputElement ? editor.inputElement.value : (editor.value || '');
+      state.wrap.hidden = false;
+      editor.hidden = true;
+      if (button) {
+        button.classList.add('trix-active');
+      }
+      state.textarea.focus();
+    } else {
+      closeTrixSource(editor, state);
+      editor.focus();
+    }
+  }
+  function getTrixImageInput(editor) {
+    var form = editor.closest('form');
+    var input = form ? form.querySelector('.trix-image-upload-input') : null;
+    if (!input) {
+      input = document.createElement('input');
+      input.type = 'file';
+      input.className = 'trix-image-upload-input visually-hidden';
+      input.accept = TRIX_IMAGE_TYPES.join(',');
+      input.tabIndex = -1;
+      input.setAttribute('aria-label', getTrixLabels(editor).insert_image);
+      editor.parentNode.insertBefore(input, editor.nextSibling);
+    }
+    if (!input._trixBound) {
+      input._trixBound = true;
+      input.addEventListener('change', function () {
+        var file = input.files && input.files[0];
+        input.value = '';
+        if (!file) {
+          return;
+        }
+        var labels = getTrixLabels(editor);
+        if (TRIX_IMAGE_TYPES.indexOf(file.type) === -1) {
+          notifyTrixError(labels.invalid_image);
+          return;
+        }
+        if (editor.editor && typeof editor.editor.insertFile === 'function') {
+          editor.editor.insertFile(file);
+        }
+      });
+    }
+    return input;
+  }
+  function triggerTrixImageUpload(editor) {
+    var input = getTrixImageInput(editor);
+    input.click();
+  }
+  function setupTrixEditor(editor) {
+    var toolbar = editor.toolbarElement;
+    if (!toolbar) {
+      return;
+    }
+    getTrixImageInput(editor);
+    toolbar.querySelectorAll('.trix-button--icon-attach').forEach(function (button) {
+      button.remove();
+    });
+    var fileTools = toolbar.querySelector('.trix-button-group--file-tools');
+    if (fileTools && !fileTools.querySelector('button')) {
+      fileTools.remove();
+    }
+    if (toolbar.querySelector('.trix-button--html-source')) {
+      return;
+    }
+    var labels = getTrixLabels(editor);
+    var row = toolbar.querySelector('.trix-button-row');
+    if (!row) {
+      return;
+    }
+    var group = document.createElement('span');
+    group.className = 'trix-button-group trix-button-group--custom-tools';
+    group.setAttribute('data-trix-button-group', 'custom-tools');
+    group.appendChild(createTrixToolbarButton('x-html-source', 'trix-button--html-source', '</>', labels.source));
+    group.appendChild(createTrixToolbarButton('x-insert-image', 'trix-button--insert-image', 'IMG', labels.insert_image));
+    var spacer = row.querySelector('.trix-button-group-spacer');
+    if (spacer) {
+      row.insertBefore(group, spacer);
+    } else {
+      row.appendChild(group);
+    }
+  }
+  document.addEventListener('trix-file-accept', function (event) {
+    var file = event.file;
+    if (file && TRIX_IMAGE_TYPES.indexOf(file.type) !== -1) {
+      return;
+    }
+    event.preventDefault();
+  });
+  document.addEventListener('trix-initialize', function (event) {
+    if (event.target && event.target.tagName === 'TRIX-EDITOR') {
+      setupTrixEditor(event.target);
+    }
+  });
+  document.addEventListener('trix-action-invoke', function (event) {
+    var editor = event.target;
+    if (!editor || editor.tagName !== 'TRIX-EDITOR') {
+      return;
+    }
+    var detail = event.detail || {};
+    var actionName = event.actionName || detail.actionName;
+    var invokingElement = event.invokingElement || detail.invokingElement;
+    if (actionName === 'x-html-source') {
+      event.preventDefault();
+      toggleTrixSource(editor, invokingElement);
+    } else if (actionName === 'x-insert-image') {
+      event.preventDefault();
+      triggerTrixImageUpload(editor);
+    }
+  });
+  document.addEventListener('trix-attachment-add', function (event) {
+    var attachment = event.attachment;
+    var editor = event.target;
+    if (!attachment || !attachment.file || !editor || editor.tagName !== 'TRIX-EDITOR') {
+      return;
+    }
+    var file = attachment.file;
+    var labels = getTrixLabels(editor);
+    if (TRIX_IMAGE_TYPES.indexOf(file.type) === -1) {
+      if (typeof attachment.remove === 'function') {
+        attachment.remove();
+      }
+      notifyTrixError(labels.invalid_image);
+      return;
+    }
+    var uploadUrl = editor.getAttribute('data-trix-upload-url') || '/admin/trix-upload';
+    var tokenMeta = document.querySelector('meta[name="csrf-token"]');
+    var formData = new FormData();
+    formData.append('file', file);
+    var xhr = new XMLHttpRequest();
+    function fail(message) {
+      if (typeof attachment.remove === 'function') {
+        attachment.remove();
+      }
+      notifyTrixError(message || labels.upload_failed);
+    }
+    xhr.open('POST', uploadUrl, true);
+    if (tokenMeta) {
+      xhr.setRequestHeader('X-CSRF-Token', tokenMeta.getAttribute('content') || '');
+    }
+    xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+    if (xhr.upload && typeof attachment.setUploadProgress === 'function') {
+      xhr.upload.addEventListener('progress', function (progressEvent) {
+        if (progressEvent.lengthComputable) {
+          attachment.setUploadProgress(progressEvent.loaded / progressEvent.total);
+        }
+      });
+    }
+    xhr.addEventListener('load', function () {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        var data = null;
+        try {
+          data = JSON.parse(xhr.responseText);
+        } catch (e) {
+          data = null;
+        }
+        if (data && typeof data.url === 'string' && data.url !== '') {
+          attachment.setAttributes({ url: data.url, href: data.href || data.url });
+          if (typeof attachment.setUploadProgress === 'function') {
+            attachment.setUploadProgress(1);
+          }
+        } else {
+          fail();
+        }
+      } else {
+        var errorData = null;
+        try {
+          errorData = JSON.parse(xhr.responseText);
+        } catch (e) {
+          errorData = null;
+        }
+        fail(errorData && errorData.error ? errorData.error : null);
+      }
+    });
+    xhr.addEventListener('error', function () {
+      fail();
+    });
+    xhr.send(formData);
+  });
+
   // New article/page/category forms: suggest a unique slug via AJAX when the
   // title loses focus. A manually edited slug is preserved.
   document.querySelectorAll('form[data-slug-autocomplete]').forEach(function (form) {
