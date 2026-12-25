@@ -4,3 +4,15 @@ vendor*
 opencode.json
 composer.lock
 .opencode*
+cwf*
+settings.json
+.cwf/task-stack
+.cwf/task-stack.lock
+.cwf/.update.lock
+.cwf/sandbox-violations.log
+.cwf/changeset-review-capture.log
+.cwf/tool-check/*/settings.local.json
+implementation-guide/*
+CLAUDE.md
+.gitattributes
+.gitignore
