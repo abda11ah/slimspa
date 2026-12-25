@@ -31,5 +31,5 @@
   </tbody>
 </table>
 </div>
-<?= \BlogCms\renderPagination((int) $page, (int) $totalPages, $pageUrl, (string) $t('manage_pages')) ?>
+<?= \SlimSPA\renderPagination((int) $page, (int) $totalPages, $pageUrl, (string) $t('manage_pages')) ?>
 <?php endif; ?>

@@ -17,9 +17,9 @@ declare(strict_types=1);
 $root = dirname(__DIR__);
 require $root . '/vendor/autoload.php';
 
-use BlogCms\Config;
-use BlogCms\Database;
-use BlogCms\DatabaseException;
+use SlimSPA\Config;
+use SlimSPA\Database;
+use SlimSPA\DatabaseException;
 
 $driver = 'sqlite';
 $force = false;

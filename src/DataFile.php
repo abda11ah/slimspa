@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace BlogCms;
+namespace SlimSPA;
 
 /**
  * Atomic, safely-serialised PHP data file reader/writer shared by secrets,

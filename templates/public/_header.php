@@ -56,6 +56,6 @@ $renderMenuNodes = function (array $nodes) use (&$renderMenuNodes, $e, $locale):
     </form>
   </div>
   <?php if ($headerHtml !== ''): ?>
-    <div class="container site-header-extra"><?= \BlogCms\RichText::sanitize($headerHtml) ?></div>
+    <div class="container site-header-extra"><?= \SlimSPA\RichText::sanitize($headerHtml) ?></div>
   <?php endif; ?>
 </header>

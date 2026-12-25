@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace BlogCms;
+namespace SlimSPA;
 
 use Slim\App;
 use Slim\Factory\AppFactory as SlimAppFactory;

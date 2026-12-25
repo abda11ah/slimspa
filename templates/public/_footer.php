@@ -5,7 +5,7 @@ $switchPath = $currentPath ?? '/';
 <footer class="site-footer">
   <div class="container">
     <?php if ($footerHtml !== ''): ?>
-      <div class="site-footer-extra"><?= \BlogCms\RichText::sanitize($footerHtml) ?></div>
+      <div class="site-footer-extra"><?= \SlimSPA\RichText::sanitize($footerHtml) ?></div>
     <?php endif; ?>
     <div class="hstack justify-between footer-inner">
       <div class="hstack footer-left">

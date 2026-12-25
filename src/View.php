@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace BlogCms;
+namespace SlimSPA;
 
 class View
 {
@@ -40,7 +40,7 @@ class View
         bool $partial
     ): string {
         $t = fn (string $k): string => $this->translations->get($k, $locale);
-        $e = static fn (mixed $v): string => \BlogCms\e($v);
+        $e = static fn (mixed $v): string => \SlimSPA\e($v);
         $base = [
             't' => $t,
             'e' => $e,
@@ -72,7 +72,7 @@ class View
         $locale = (string) ($vars['locale'] ?? $this->translations->defaultLocale());
         $theme = (string) ($vars['theme'] ?? 'default');
         $t = fn (string $k): string => $this->translations->get($k, $locale);
-        $e = static fn (mixed $v): string => \BlogCms\e($v);
+        $e = static fn (mixed $v): string => \SlimSPA\e($v);
         $layoutVars = [
             't' => $t,
             'e' => $e,

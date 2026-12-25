@@ -32,6 +32,6 @@
         <?php endforeach; ?>
       </div>
     <?php endif; ?>
-    <?= \BlogCms\renderPagination((int) $page, (int) $totalPages, $pageUrl, (string) $category['name']) ?>
+    <?= \SlimSPA\renderPagination((int) $page, (int) $totalPages, $pageUrl, (string) $category['name']) ?>
   </section>
 </main>

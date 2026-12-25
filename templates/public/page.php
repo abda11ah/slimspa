@@ -8,6 +8,6 @@
   </nav>
   <article>
     <h1><?= $e($page['title']) ?></h1>
-    <div class="card rich-text"><?= \BlogCms\RichText::sanitize((string) $page['body_html']) ?></div>
+    <div class="card rich-text"><?= \SlimSPA\RichText::sanitize((string) $page['body_html']) ?></div>
   </article>
 </main>

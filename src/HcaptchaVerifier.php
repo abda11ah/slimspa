@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace BlogCms;
+namespace SlimSPA;
 
 class HcaptchaVerifier implements CaptchaVerifier
 {

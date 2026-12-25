@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace BlogCms;
+namespace SlimSPA;
 
 /**
  * Per-request service graph. Built fresh for every HTTP request so no state

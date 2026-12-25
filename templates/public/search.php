@@ -45,6 +45,6 @@
         </div>
       </section>
     <?php endif; ?>
-    <?= \BlogCms\renderPagination((int) $page, (int) $totalPages, $pageUrl, (string) $t('search')) ?>
+    <?= \SlimSPA\renderPagination((int) $page, (int) $totalPages, $pageUrl, (string) $t('search')) ?>
   <?php endif; ?>
 </main>

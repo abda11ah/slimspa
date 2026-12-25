@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace BlogCms;
+namespace SlimSPA;
 
 /**
  * Owner-only CAPTCHA secrets store (storage/secrets.php) over DataFile.

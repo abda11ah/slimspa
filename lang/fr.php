@@ -37,7 +37,7 @@ return array (
   'dashboard' => 'Tableau de bord',
   'database' => 'Base de données',
   'database_driver' => 'Pilote de base de données',
-  'date_style' => 'le JJ-MM-YYYY à HH:mm:ss ',
+  'date_style' => 'le JJ/MM/YYYY à HH:mm:ss ',
   'delete' => 'Supprimer',
   'deleted' => 'Supprimé.',
   'description' => 'Description',

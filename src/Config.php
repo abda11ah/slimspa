@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace BlogCms;
+namespace SlimSPA;
 
 /**
  * Runtime configuration and path resolution. Test-only path overrides are
