@@ -20,7 +20,6 @@ $switchPath = $currentPath ?? '/';
         </label>
       </div>
       <nav class="hstack" aria-label="Footer navigation">
-        <a href="/search?lang=<?= $e($locale) ?>"><?= $e($t('search')) ?></a>
         <?php if (!empty($sitemap_in_menu)): ?>
           <a href="/sitemap?lang=<?= $e($locale) ?>"><?= $e($t('sitemap')) ?></a>
         <?php endif; ?>
