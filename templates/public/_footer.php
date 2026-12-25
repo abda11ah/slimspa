@@ -16,7 +16,7 @@ $footerHtml = $footer_html ?? '';
         <?php if (!empty($downloads_in_menu)): ?>
           <a href="/downloads?lang=<?= $e($locale) ?>"><?= $e($t('downloads')) ?></a>
         <?php endif; ?>
-        <a href="/admin/login?lang=<?= $e($locale) ?>"><?= $e($t('admin')) ?></a>
+        <a href="/admin/login?lang=<?= $e($locale) ?>" mu-disabled><?= $e($t('admin')) ?></a>
       </nav>
     </div>
   </div>

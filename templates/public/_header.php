@@ -36,8 +36,8 @@ $renderMenuNodes = function (array $nodes) use (&$renderMenuNodes, $e, $locale):
       </label>
     </div>
     <div class="hstack topbar-right">
-      <a class="topbar-link" href="/admin/login?lang=<?= $e($locale) ?>"><?= $e($t('login')) ?></a>
-      <a class="button small" href="/admin/login?lang=<?= $e($locale) ?>"><?= $e($t('admin')) ?></a>
+      <a class="topbar-link" href="/admin/login?lang=<?= $e($locale) ?>" mu-disabled><?= $e($t('login')) ?></a>
+      <a class="button small" href="/admin/login?lang=<?= $e($locale) ?>" mu-disabled><?= $e($t('admin')) ?></a>
     </div>
   </div>
 </div>

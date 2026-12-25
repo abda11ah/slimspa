@@ -11,7 +11,7 @@
             <p class="text-light"><?= $e($download['description']) ?></p>
           <?php endif; ?>
           <p class="text-light post-meta"><?= $e(\BlogCms\formatBytes((int) $download['size'])) ?> · <?= $e($download['original_name']) ?></p>
-          <a class="button small" href="/downloads/<?= (int) $download['id'] ?>/file"><?= $e($t('download')) ?></a>
+          <a class="button small" href="/downloads/<?= (int) $download['id'] ?>/file" mu-disabled><?= $e($t('download')) ?></a>
         </article>
       <?php endforeach; ?>
     </div>

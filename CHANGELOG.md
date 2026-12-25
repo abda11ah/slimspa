@@ -19,3 +19,4 @@ Added backend/controllers/repositories/templates/assets, SQLite+MariaDB schema/i
 - Admin CSS tabs, Settings fieldsets for header/footer/logo image, sitemap/downloads menu toggles, items-per-page, login CAPTCHA, password fieldset inside Settings; live theme preview on `<select id="theme">`; dynamic admin language dropdown.
 - Front/admin search + oat pagination; safe upload storage; automatic idempotent schema upgrade for existing databases; DataFile opcache invalidation.
 - SQLite/MariaDB schema/init updates, lang fr/en keys, README updates, tests/run.php extended.
+- Fixed MuJS intercepting `/admin`, download-file and XML links (native full-page navigation + `mu-disabled` guards), added public navigation/language links on the admin login page, and made logout redirect to the public index (`/?lang=...`) instead of looping on `/admin/login`.

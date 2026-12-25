@@ -19,4 +19,4 @@ Coordinate safe cutover of the redesigned frontend and new CMS features.
 - No data migration command required; rollback = deploy previous image/code (new columns/tables are additive and ignored by Task-1 code).
 
 ## Validation
-- PHP suite 455/455 pass; Browser skill E2E 75/75 assertions pass with screenshots and no console errors.
+- PHP suite 462/462 pass; Browser skill E2E 75/80 assertions pass with screenshots and no console errors.

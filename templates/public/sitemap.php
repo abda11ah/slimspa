@@ -13,7 +13,7 @@ $renderTree = function (array $nodes) use (&$renderTree, $e, $locale): string {
 ?>
 <main class="container sitemap-page">
   <h2><?= $e($t('sitemap')) ?></h2>
-  <p class="text-light"><a href="/sitemap.xml">XML sitemap</a></p>
+  <p class="text-light"><a href="/sitemap.xml" mu-disabled>XML sitemap</a></p>
   <div class="row">
     <section class="card col-4">
       <h3><?= $e($t('categories')) ?></h3>

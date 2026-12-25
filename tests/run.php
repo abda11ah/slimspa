@@ -721,6 +721,8 @@ test('public pages and shell/fragment contract', static function () use ($client
     contains($b, 'mu-setup.js', 'shell loads mu-setup.js');
     contains($b, 'oat.min.css', 'shell loads oat.ink');
     contains($b, 'Derniers articles', 'default locale is French');
+    contains($b, 'href="/admin/login?lang=fr" mu-disabled', 'admin links opt out of SPA interception');
+    contains($b, 'app.js', 'shell loads app.js native-navigation guard');
     [$s, $h, $b2] = $client->get('/', ['X-Requested-With: XMLHttpRequest']);
     eq($s, 200, 'fragment GET / 200');
     contains($b2, '<div id="app">', 'fragment contains app container');
@@ -1357,6 +1359,7 @@ test('settings header/footer/logo/menu toggles and login CAPTCHA', static functi
     notContains($b, '/sitemap?lang=fr', 'sitemap menu item hidden when disabled');
     notContains($b, '/downloads?lang=fr', 'downloads menu item hidden when disabled');
     contains($b, 'href="/admin/login?lang=fr"', 'footer admin link present');
+    contains($b, 'href="/admin/login?lang=fr" mu-disabled', 'footer admin link uses full navigation');
     contains($b, 'data-theme="sepia"', 'saved theme applied');
     [$s, $h, $b] = $anon->get('/site/logo');
     eq($s, 200, 'uploaded logo served');
@@ -1367,6 +1370,8 @@ test('settings header/footer/logo/menu toggles and login CAPTCHA', static functi
     $login = new Client($primary['base'], $state['tmp'], 'logincaptcha');
     [$s, $h, $b] = $login->get('/admin/login?lang=fr');
     eq($s, 200, 'login page loads with captcha enabled');
+    contains($b, 'href="/?lang=fr"', 'admin login page links back to public site');
+    contains($b, 'id="language-select"', 'admin login page has dynamic language dropdown');
     contains($b, 'name="h-captcha-response"', 'login CAPTCHA field rendered when enabled');
     $loginCsrf = csrfFrom($b);
     [$s, $h, $b] = $login->post('/admin/login?lang=fr', [
@@ -1410,7 +1415,9 @@ test('password change requires current password and works', static function () u
         '_csrf' => $csrf, 'current_password' => 'admin123', 'new_password' => 'newpass123', 'confirm_password' => 'newpass123',
     ]);
     eq($s, 303, 'valid password change redirects');
-    $admin->post('/admin/logout?lang=fr', ['_csrf' => $csrf]);
+    [$s, $h, $b] = $admin->post('/admin/logout?lang=fr', ['_csrf' => $csrf]);
+    eq($s, 303, 'logout redirects');
+    contains($h, 'Location: /?lang=fr', 'logout returns to public index');
     $cOld = new Client($primary['base'], $state['tmp'], 'oldpass');
     [$s, $h, $b] = loginClient($cOld, 'admin', 'admin123');
     eq($s, 401, 'old password rejected after change');

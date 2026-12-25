@@ -95,8 +95,9 @@ class AdminController
 
     public function logout(Request $request, Response $response): Response
     {
+        $locale = $this->rt->localeFromRequest($request);
         $this->rt->auth()->logout();
-        return redirect($response, '/admin/login');
+        return redirect($response, '/?lang=' . rawurlencode($locale));
     }
 
     public function dashboard(Request $request, Response $response): Response

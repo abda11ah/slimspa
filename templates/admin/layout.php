@@ -13,24 +13,26 @@
 <header class="admin-header">
   <div class="container">
     <div class="hstack justify-between admin-topline">
-      <h1><a class="unstyled" href="/admin?lang=<?= $e($locale) ?>"><?= $e($t('admin_title')) ?></a></h1>
-      <?php if (!empty($admin)): ?>
-        <div class="hstack admin-tools">
-          <label class="unstyled">
-            <span class="visually-hidden"><?= $e($t('language')) ?></span>
-            <select id="language-select" data-language-switch aria-label="<?= $e($t('select_language')) ?>">
-              <?php $switchPath = $currentPath ?? '/admin'; ?>
-              <?php foreach (($locales ?? []) as $code): ?>
-                <option value="<?= $e($switchPath . '?lang=' . rawurlencode($code)) ?>"<?= $code === $locale ? ' selected' : '' ?>><?= $e(($localeLabel ?? static fn (string $c): string => strtoupper($c))($code)) ?></option>
-              <?php endforeach; ?>
-            </select>
-          </label>
+      <h1><a class="unstyled" href="<?= !empty($admin) ? '/admin?lang=' . $e($locale) : '/?lang=' . $e($locale) ?>"><?= $e($t('admin_title')) ?></a></h1>
+      <div class="hstack admin-tools">
+        <label class="unstyled">
+          <span class="visually-hidden"><?= $e($t('language')) ?></span>
+          <select id="language-select" data-language-switch aria-label="<?= $e($t('select_language')) ?>">
+            <?php $switchPath = $currentPath ?? '/admin'; ?>
+            <?php foreach (($locales ?? []) as $code): ?>
+              <option value="<?= $e($switchPath . '?lang=' . rawurlencode($code)) ?>"<?= $code === $locale ? ' selected' : '' ?>><?= $e(($localeLabel ?? static fn (string $c): string => strtoupper($c))($code)) ?></option>
+            <?php endforeach; ?>
+          </select>
+        </label>
+        <?php if (!empty($admin)): ?>
           <form method="post" action="/admin/logout?lang=<?= $e($locale) ?>" class="hstack">
             <input type="hidden" name="_csrf" value="<?= $e($csrf) ?>">
             <button type="submit" class="small outline"><?= $e($t('logout')) ?></button>
           </form>
-        </div>
-      <?php endif; ?>
+        <?php else: ?>
+          <a class="button small outline" href="/?lang=<?= $e($locale) ?>"><?= $e($t('view_site')) ?></a>
+        <?php endif; ?>
+      </div>
     </div>
     <?php if (!empty($admin)): ?>
       <?php

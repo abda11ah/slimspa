@@ -41,8 +41,8 @@ Implement Redesign frontend and add new CMS features following the approved desi
 - [x] Add automatic idempotent schema upgrade + opcache data-file invalidation.
 
 ### Step 3: Testing
-- [x] Extend PHP test suite (455 assertions passing).
-- [x] Write and run Browser skill Playwright E2E (75 assertions passing, 8 screenshots).
+- [x] Extend PHP test suite (462 assertions passing).
+- [x] Write and run Browser skill Playwright E2E (80 assertions passing, 8 screenshots).
 
 ### Step 4: Documentation
 - [x] Update README and task docs/changelog.

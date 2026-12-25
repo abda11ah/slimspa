@@ -31,8 +31,8 @@ Execute the implementation for the redesign and new CMS features.
 - Removed obsolete separate password template.
 
 ### Step 3: Testing
-- PHP suite: 455 passed, 0 failed.
-- Browser skill E2E: 75 assertions passed, 8 screenshots, no console errors.
+- PHP suite: 462 passed, 0 failed.
+- Browser skill E2E: 80 assertions passed, 8 screenshots, no console errors.
 - Migration smoke check on old schema successfully added tables/columns/settings.
 
 ### Step 4: Documentation

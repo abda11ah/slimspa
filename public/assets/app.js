@@ -27,4 +27,30 @@
       }
     });
   });
+
+  // MuJS must not intercept admin pages, file downloads or XML/asset routes
+  // (those are full-document/native navigations, not #app fragments). This also
+  // covers links inserted through editable header/footer HTML.
+  function isNativeOnlyUrl(href) {
+    return /^\/admin(?:[/?#]|$)/.test(href)
+      || /^\/downloads\/\d+\/file(?:[?#]|$)/.test(href)
+      || /^\/(?:sitemap\.xml|site\/logo|assets\/)(?:[?#]|$)/.test(href);
+  }
+  document.addEventListener('click', function (event) {
+    var anchor = event.target && event.target.closest ? event.target.closest('a[href]') : null;
+    if (!anchor) {
+      return;
+    }
+    var href = anchor.getAttribute('href') || '';
+    if (isNativeOnlyUrl(href)) {
+      event.stopImmediatePropagation();
+    }
+  }, true);
+  document.addEventListener('submit', function (event) {
+    var form = event.target;
+    var action = form && form.getAttribute ? (form.getAttribute('action') || '') : '';
+    if (/^\/admin(?:[/?#]|$)/.test(action)) {
+      event.stopImmediatePropagation();
+    }
+  }, true);
 })();
