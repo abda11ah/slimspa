@@ -32,6 +32,7 @@ class AppFactory
         $app->get('/admin/login', [$admin, 'loginForm']);
         $app->post('/admin/login', [$admin, 'login']);
         $app->post('/admin/logout', [$admin, 'logout']);
+        $app->get('/admin/slug', [$admin, 'slugAutocomplete']);
         $app->get('/admin', [$admin, 'dashboard']);
 
         $app->get('/admin/categories', [$admin, 'categories']);

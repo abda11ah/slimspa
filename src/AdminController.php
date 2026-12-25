@@ -7,6 +7,7 @@ namespace BlogCms;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Psr\Http\Message\UploadedFileInterface;
+use Slim\Psr7\Response as SlimResponse;
 
 class AdminController
 {
@@ -20,6 +21,46 @@ class AdminController
     private function flash(string $type, string $message): void
     {
         $_SESSION['flash'][$type] = $message;
+    }
+
+    /** @param array<string, mixed> $data */
+    private function jsonResponse(array $data, int $status = 200): Response
+    {
+        $res = new SlimResponse();
+        $res->getBody()->write((string) json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+        return $res->withHeader('Content-Type', 'application/json; charset=utf-8')->withStatus($status);
+    }
+
+    /**
+     * AJAX slug suggestion used by new article/page/category forms on title blur.
+     * Returns a unique, normalised slug for the given title and content type.
+     */
+    public function slugAutocomplete(Request $request, Response $response): Response
+    {
+        $query = $request->getQueryParams();
+        $title = trim((string) (is_string($query['title'] ?? null) ? $query['title'] : ''));
+        $type = (string) (is_string($query['type'] ?? null) ? $query['type'] : '');
+        if (!in_array($type, ['article', 'page', 'category'], true)) {
+            return $this->jsonResponse(['slug' => '', 'error' => 'invalid_type'], 400);
+        }
+        if ($title === '') {
+            return $this->jsonResponse(['slug' => '']);
+        }
+        try {
+            if ($type === 'article') {
+                $repo = $this->rt->articles();
+                $slug = Slug::resolve('', $title, fn (string $s): bool => $repo->slugExists($s));
+            } elseif ($type === 'page') {
+                $repo = $this->rt->pages();
+                $slug = Slug::resolve('', $title, fn (string $s): bool => $repo->slugExists($s));
+            } else {
+                $repo = $this->rt->categories();
+                $slug = Slug::resolve('', $title, fn (string $s): bool => $repo->slugExists($s));
+            }
+        } catch (ValidationException $e) {
+            return $this->jsonResponse(['slug' => '', 'error' => $e->getMessage()], 422);
+        }
+        return $this->jsonResponse(['slug' => $slug]);
     }
 
     /** @return array<string, string> */

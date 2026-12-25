@@ -2,7 +2,7 @@
 <?php if (!empty($error)): ?>
   <p role="alert" data-variant="danger"><?= $e($error) ?></p>
 <?php endif; ?>
-<form method="post" action="<?= $page ? '/admin/pages/' . (int) $page['id'] : '/admin/pages' ?>?lang=<?= $e($locale) ?>">
+<form method="post" action="<?= $page ? '/admin/pages/' . (int) $page['id'] : '/admin/pages' ?>?lang=<?= $e($locale) ?>"<?= $page ? '' : ' data-slug-autocomplete="' . $e('/admin/slug?type=page&lang=' . $locale) . '"' ?>>
   <input type="hidden" name="_csrf" value="<?= $e($csrf) ?>">
   <div data-field>
     <label for="title"><?= $e($t('title')) ?></label>

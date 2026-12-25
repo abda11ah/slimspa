@@ -1202,6 +1202,30 @@ test('static pages, articles in menu, date_style, search and pagination', static
     $csrf = $GLOBALS['csrf'];
     $anon = new Client($primary['base'], $state['tmp'], 'features');
 
+    // AJAX slug autocomplete endpoint (used on new forms' title blur)
+    [$s, $h, $b] = $admin->get('/admin/slug?type=article&title=' . rawurlencode('Mon Article Été'));
+    eq($s, 200, 'slug autocomplete article 200');
+    contains(strtolower($h), 'application/json', 'slug autocomplete returns JSON');
+    eq(json_decode($b, true)['slug'] ?? '', 'mon-article-ete', 'slug autocomplete normalises title');
+    [$s, $h, $b] = $admin->get('/admin/slug?type=page&title=Page+Test');
+    eq(json_decode($b, true)['slug'] ?? '', 'page-test', 'slug autocomplete for pages');
+    [$s, $h, $b] = $admin->get('/admin/slug?type=category&title=' . rawurlencode('Été à Paris'));
+    eq(json_decode($b, true)['slug'] ?? '', 'ete-a-paris', 'slug autocomplete for categories');
+    [$s, $h, $b] = $admin->get('/admin/slug?type=article&title=');
+    eq($s, 200, 'slug autocomplete empty title 200');
+    eq(json_decode($b, true)['slug'] ?? 'x', '', 'slug autocomplete empty title returns empty slug');
+    [$s, $h, $b] = $admin->get('/admin/slug?type=bogus&title=Hello');
+    eq($s, 400, 'slug autocomplete rejects invalid type');
+    $guestSlug = new Client($primary['base'], $state['tmp'], 'guestslug');
+    [$s, $h, $b] = $guestSlug->get('/admin/slug?type=article&title=Hello');
+    eq($s, 303, 'slug autocomplete requires admin login');
+    [$s, $h, $b] = $admin->get('/admin/categories/new?lang=fr');
+    contains($b, 'data-slug-autocomplete="/admin/slug?type=category&amp;lang=fr"', 'new category form wires slug autocomplete');
+    [$s, $h, $b] = $admin->get('/admin/articles/new?lang=fr');
+    contains($b, 'data-slug-autocomplete="/admin/slug?type=article&amp;lang=fr"', 'new article form wires slug autocomplete');
+    [$s, $h, $b] = $admin->get('/admin/pages/new?lang=fr');
+    contains($b, 'data-slug-autocomplete="/admin/slug?type=page&amp;lang=fr"', 'new page form wires slug autocomplete');
+
     // Static page CRUD, no datetime, sanitised, main-menu link.
     [$s, $h, $b] = $admin->get('/admin/pages/new?lang=fr');
     eq($s, 200, 'admin page form loads');
