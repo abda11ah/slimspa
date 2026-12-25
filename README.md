@@ -1,6 +1,6 @@
 # Blog CMS
 
-Lightweight multilingual (French / English) blog CMS built as a server-rendered
+Lightweight multilingual (currently French / English) blog CMS built as a server-rendered
 Single Page Application shell using **Slim 4**, **FrankenPHP** (worker mode),
 **SQLite** (default) or **MariaDB**, **Mujs.js** partial navigation, **oat.ink**
 themes, **Trix** rich text, **APCu**-cached translations, and a closure-table

@@ -176,6 +176,18 @@ html[data-theme="forest"] {
 .field-label { display: block; font-size: var(--text-7); font-weight: var(--font-medium); }
 trix-toolbar .trix-button--html-source,
 trix-toolbar .trix-button--insert-image { font-family: var(--font-mono); font-weight: var(--font-semibold); }
+trix-toolbar .trix-button--align-left,
+trix-toolbar .trix-button--align-center,
+trix-toolbar .trix-button--align-right,
+trix-toolbar .trix-button--align-justify { display: inline-flex; align-items: center; justify-content: center; width: 2.2em; padding: 0; }
+trix-toolbar .trix-button--align-left svg,
+trix-toolbar .trix-button--align-center svg,
+trix-toolbar .trix-button--align-right svg,
+trix-toolbar .trix-button--align-justify svg { width: 1.1rem; height: 1.1rem; }
+.align-left { text-align: left; }
+.align-center { text-align: center; }
+.align-right { text-align: right; }
+.align-justify { text-align: justify; }
 .trix-source-wrap { margin-block-start: var(--space-2); }
 .trix-source-editor { width: 100%; min-height: 14rem; font-family: var(--font-mono); }
 .trix-source-hint { display: block; margin-block-start: var(--space-1); color: var(--muted-foreground); }

@@ -146,4 +146,8 @@ return array (
   'trix_insert' => 'Insert',
   'trix_image_url_invalid' => 'Image URL must start with http:// or https://',
   'trix_image_invalid' => 'The image must be a PNG, JPEG, GIF or WebP file.',
+  'trix_align_left' => 'Align left',
+  'trix_align_center' => 'Align center',
+  'trix_align_right' => 'Align right',
+  'trix_align_justify' => 'Justify',
 );

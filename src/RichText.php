@@ -20,7 +20,9 @@ class RichText
         'a', 'code', 'pre', 'img',
     ];
 
-    public const ALLOWED_ATTRIBUTES = ['href', 'src', 'alt', 'title'];
+    public const ALLOWED_ATTRIBUTES = ['href', 'src', 'alt', 'title', 'class'];
+
+    public const ALIGNMENT_CLASSES = ['align-left', 'align-center', 'align-right', 'align-justify'];
 
     private const DROP_WITH_CONTENT = ['script', 'style', 'iframe', 'object', 'embed', 'template', 'noscript', 'svg'];
 
@@ -106,9 +108,19 @@ class RichText
     private static function cleanAttributes(DOMElement $el, string $tag): void
     {
         $remove = [];
+        $safeClass = null;
         foreach ($el->attributes as $attr) {
             $name = strtolower($attr->name);
             $value = $attr->value;
+            if ($name === 'class') {
+                $classes = preg_split('/\s+/', trim($value)) ?: [];
+                $classes = array_values(array_unique(array_filter(
+                    $classes,
+                    static fn (string $c): bool => in_array($c, self::ALIGNMENT_CLASSES, true)
+                )));
+                $safeClass = implode(' ', $classes);
+                continue;
+            }
             if (!in_array($name, self::ALLOWED_ATTRIBUTES, true)) {
                 $remove[] = $attr->name;
                 continue;
@@ -122,6 +134,13 @@ class RichText
         }
         foreach ($remove as $name) {
             $el->removeAttribute($name);
+        }
+        if ($safeClass !== null) {
+            if ($safeClass === '') {
+                $el->removeAttribute('class');
+            } else {
+                $el->setAttribute('class', $safeClass);
+            }
         }
     }
 
