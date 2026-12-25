@@ -13,10 +13,10 @@
     <textarea id="description" name="description"><?= $e($old['description'] ?? '') ?></textarea>
   </div>
   <div data-field>
-    <label><?= $e($t('file')) ?><?= $download ? ' (' . $e($download['original_name']) . ')' : '' ?></label>
+    <label for="download_file"><?= $e($t('file')) ?><?= $download ? ' (' . $e($download['original_name']) . ')' : '' ?></label>
     <ot-upload>
       <div data-field class="vstack">
-        <input type="file" name="file" <?= $download ? '' : 'required' ?> hidden>
+        <input id="download_file" type="file" name="file" <?= $download ? '' : 'required' ?> hidden>
         <button type="button" class="ghost"><?= $e($t('upload')) ?></button>
         <div data-files>
           <small data-hint><?= $e($t('download_hint')) ?></small>

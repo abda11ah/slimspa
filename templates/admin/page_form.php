@@ -17,9 +17,9 @@
     <label><input type="checkbox" name="in_menu" value="1" <?= !empty($old['in_menu']) ? 'checked' : '' ?>> <?= $e($t('in_menu')) ?></label>
   </div>
   <div data-field>
-    <label for="body"><?= $e($t('body')) ?></label>
+    <span class="field-label"><?= $e($t('body')) ?></span>
     <input id="body" type="hidden" name="body" value="<?= $e($old['body_html'] ?? '') ?>">
-    <trix-editor input="body"></trix-editor>
+    <trix-editor input="body" aria-label="<?= $e($t('body')) ?>"></trix-editor>
   </div>
   <div class="hstack">
     <button type="submit"><?= $e($t('save')) ?></button>

@@ -15,15 +15,17 @@
     <div class="hstack justify-between admin-topline">
       <h1><a class="unstyled" href="<?= !empty($admin) ? '/admin?lang=' . $e($locale) : '/?lang=' . $e($locale) ?>"><?= $e($t('admin_title')) ?></a></h1>
       <div class="hstack admin-tools">
-        <label class="unstyled">
-          <span class="visually-hidden"><?= $e($t('language')) ?></span>
-          <select id="language-select" data-language-switch aria-label="<?= $e($t('select_language')) ?>">
-            <?php $switchPath = $currentPath ?? '/admin'; ?>
-            <?php foreach (($locales ?? []) as $code): ?>
-              <option value="<?= $e($switchPath . '?lang=' . rawurlencode($code)) ?>"<?= $code === $locale ? ' selected' : '' ?>><?= $e(($localeLabel ?? static fn (string $c): string => strtoupper($c))($code)) ?></option>
-            <?php endforeach; ?>
-          </select>
-        </label>
+        <form method="get" action="<?= $e($currentPath ?? '/admin') ?>" class="hstack">
+          <label class="unstyled">
+            <span class="visually-hidden"><?= $e($t('language')) ?></span>
+            <select id="language-select" name="lang" data-language-switch aria-label="<?= $e($t('select_language')) ?>">
+              <?php $switchPath = $currentPath ?? '/admin'; ?>
+              <?php foreach (($locales ?? []) as $code): ?>
+                <option value="<?= $e($switchPath . '?lang=' . rawurlencode($code)) ?>"<?= $code === $locale ? ' selected' : '' ?>><?= $e(($localeLabel ?? static fn (string $c): string => strtoupper($c))($code)) ?></option>
+              <?php endforeach; ?>
+            </select>
+          </label>
+        </form>
         <?php if (!empty($admin)): ?>
           <form method="post" action="/admin/logout?lang=<?= $e($locale) ?>" class="hstack">
             <input type="hidden" name="_csrf" value="<?= $e($csrf) ?>">

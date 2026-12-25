@@ -28,10 +28,10 @@
       <textarea id="footer_html" name="footer_html"><?= $e($settings['footer_html'] ?? '') ?></textarea>
     </div>
     <div data-field>
-      <label><?= $e($t('logo')) ?></label>
+      <label for="logo_file"><?= $e($t('logo')) ?></label>
       <ot-upload>
         <div data-field class="vstack">
-          <input type="file" name="logo" accept="image/png,image/jpeg,image/gif,image/webp" hidden>
+          <input id="logo_file" type="file" name="logo" accept="image/png,image/jpeg,image/gif,image/webp" hidden>
           <button type="button" class="ghost"><?= $e($t('upload')) ?></button>
           <div data-files>
             <?php if (!empty($logo_exists)): ?>
@@ -133,6 +133,7 @@
 
 <form method="post" action="/admin/password?lang=<?= $e($locale) ?>" class="section-block">
   <input type="hidden" name="_csrf" value="<?= $e($csrf) ?>">
+  <input type="text" name="username" autocomplete="username" value="<?= $e($admin['username'] ?? 'admin') ?>" hidden>
   <fieldset id="password">
     <legend><?= $e($t('change_password')) ?></legend>
     <?php if (!empty($password_error)): ?>

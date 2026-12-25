@@ -575,7 +575,6 @@ class AdminController
             $fi = finfo_open(FILEINFO_MIME_TYPE);
             if ($fi !== false) {
                 $detected = finfo_file($fi, $target);
-                finfo_close($fi);
                 if (is_string($detected) && $detected !== '') {
                     $mime = $detected;
                 }

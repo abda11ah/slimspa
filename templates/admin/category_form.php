@@ -6,11 +6,11 @@
   <input type="hidden" name="_csrf" value="<?= $e($csrf) ?>">
   <div data-field>
     <label for="name"><?= $e($t('name')) ?></label>
-    <input id="name" name="name" required value="<?= $e($old['name'] ?? '') ?>">
+    <input id="name" name="name" required autocomplete="off" value="<?= $e($old['name'] ?? '') ?>">
   </div>
   <div data-field>
     <label for="slug"><?= $e($t('slug')) ?></label>
-    <input id="slug" name="slug" value="<?= $e($old['slug'] ?? '') ?>">
+    <input id="slug" name="slug" autocomplete="off" value="<?= $e($old['slug'] ?? '') ?>">
   </div>
   <div data-field>
     <label for="parent_id"><?= $e($t('parent')) ?></label>

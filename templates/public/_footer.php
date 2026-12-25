@@ -10,14 +10,16 @@ $switchPath = $currentPath ?? '/';
     <div class="hstack justify-between footer-inner">
       <div class="hstack footer-left">
         <p class="text-light">&copy; <?= date('Y') ?> <?= $e($t('site_title')) ?></p>
-        <label class="unstyled language-picker">
-          <span class="visually-hidden"><?= $e($t('language')) ?></span>
-          <select id="language-select" data-language-switch aria-label="<?= $e($t('select_language')) ?>">
-            <?php foreach (($locales ?? []) as $code): ?>
-              <option value="<?= $e($switchPath . '?lang=' . rawurlencode($code)) ?>"<?= $code === ($locale ?? '') ? ' selected' : '' ?>><?= $e(($localeLabel ?? static fn (string $c): string => strtoupper($c))($code)) ?></option>
-            <?php endforeach; ?>
-          </select>
-        </label>
+        <form method="get" action="<?= $e($switchPath) ?>" class="hstack">
+          <label class="unstyled language-picker">
+            <span class="visually-hidden"><?= $e($t('language')) ?></span>
+            <select id="language-select" name="lang" data-language-switch aria-label="<?= $e($t('select_language')) ?>">
+              <?php foreach (($locales ?? []) as $code): ?>
+                <option value="<?= $e($switchPath . '?lang=' . rawurlencode($code)) ?>"<?= $code === ($locale ?? '') ? ' selected' : '' ?>><?= $e(($localeLabel ?? static fn (string $c): string => strtoupper($c))($code)) ?></option>
+              <?php endforeach; ?>
+            </select>
+          </label>
+        </form>
       </div>
       <nav class="hstack" aria-label="Footer navigation">
         <?php if (!empty($sitemap_in_menu)): ?>
