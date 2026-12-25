@@ -6,9 +6,10 @@ namespace BlogCms;
 
 class Translations
 {
-    public const LOCALES = ['fr', 'en'];
-    public const DEFAULT_LOCALE = 'fr';
     public const CACHE_TTL = 60;
+
+    /** @var list<string>|null */
+    private ?array $localeList = null;
 
     public function __construct(
         private readonly string $langDir,
@@ -26,9 +27,67 @@ class Translations
         return new self($config->langDir(), $cache);
     }
 
+    /**
+     * Locales are autodetected from the language files present in langDir
+     * (e.g. lang/fr.php, lang/en.php, lang/de.php → ['de', 'en', 'fr']).
+     *
+     * @return list<string>
+     */
+    public function locales(): array
+    {
+        if ($this->localeList !== null) {
+            return $this->localeList;
+        }
+        $dir = rtrim($this->langDir, '/');
+        $found = [];
+        if (is_dir($dir)) {
+            $entries = @scandir($dir);
+            if (is_array($entries)) {
+                foreach ($entries as $entry) {
+                    if (!is_string($entry)) {
+                        continue;
+                    }
+                    if (preg_match('/^([A-Za-z]{2,3}(?:[-_][A-Za-z0-9]{2,8})?)\.php$/', $entry, $m)) {
+                        $code = $m[1];
+                        if (is_file($dir . '/' . $entry)) {
+                            $found[$code] = $code;
+                        }
+                    }
+                }
+            }
+        }
+        $locales = array_values($found);
+        sort($locales, SORT_STRING);
+        $this->localeList = $locales;
+        return $locales;
+    }
+
+    public function defaultLocale(): string
+    {
+        $locales = $this->locales();
+        if (in_array('fr', $locales, true)) {
+            return 'fr';
+        }
+        return $locales[0] ?? 'fr';
+    }
+
     public function normalizeLocale(?string $locale): string
     {
-        return in_array($locale, self::LOCALES, true) ? $locale : self::DEFAULT_LOCALE;
+        return (is_string($locale) && in_array($locale, $this->locales(), true))
+            ? $locale
+            : $this->defaultLocale();
+    }
+
+    public function label(string $locale): string
+    {
+        if (!in_array($locale, $this->locales(), true)) {
+            return strtoupper(str_replace('_', ' ', $locale));
+        }
+        $all = $this->all($locale);
+        if (isset($all['language_name']) && $all['language_name'] !== '') {
+            return $all['language_name'];
+        }
+        return strtoupper(str_replace('_', ' ', $locale));
     }
 
     private function cacheKey(string $locale): string
@@ -69,29 +128,39 @@ class Translations
     public function get(string $key, ?string $locale = null): string
     {
         $locale = $this->normalizeLocale($locale);
-        $all = $this->all($locale);
-        if (array_key_exists($key, $all)) {
-            return $all[$key];
+        $order = [$locale];
+        $default = $this->defaultLocale();
+        if ($default !== $locale) {
+            $order[] = $default;
         }
-        $other = $locale === 'fr' ? 'en' : 'fr';
-        $fallback = $this->all($other);
-        if (array_key_exists($key, $fallback)) {
-            return $fallback[$key];
+        foreach ($this->locales() as $candidate) {
+            if (!in_array($candidate, $order, true)) {
+                $order[] = $candidate;
+            }
+        }
+        foreach ($order as $candidate) {
+            $all = $this->all($candidate);
+            if (array_key_exists($key, $all)) {
+                return $all[$key];
+            }
         }
         return $key;
     }
 
     private function fileFor(string $locale): string
     {
-        return rtrim($this->langDir, '/') . '/' . $this->normalizeLocale($locale) . '.php';
+        $locale = $this->normalizeLocale($locale);
+        return rtrim($this->langDir, '/') . '/' . $locale . '.php';
     }
 
     /** @return list<string> */
     public function keys(): array
     {
-        $fr = $this->all('fr');
-        $en = $this->all('en');
-        $keys = array_values(array_unique(array_merge(array_keys($fr), array_keys($en))));
+        $keys = [];
+        foreach ($this->locales() as $locale) {
+            $keys = array_merge($keys, array_keys($this->all($locale)));
+        }
+        $keys = array_values(array_unique($keys));
         sort($keys);
         return $keys;
     }
@@ -99,7 +168,7 @@ class Translations
     /** @param array<string, string> $values */
     public function save(string $locale, array $values): void
     {
-        if (!in_array($locale, self::LOCALES, true)) {
+        if (!in_array($locale, $this->locales(), true)) {
             throw new ValidationException('Invalid locale.');
         }
         $clean = [];
@@ -115,10 +184,14 @@ class Translations
                 $clean[$k] = $v;
             }
         }
-        $other = $locale === 'fr' ? 'en' : 'fr';
-        foreach ($this->all($other) as $k => $v) {
-            if (!array_key_exists($k, $clean)) {
-                $clean[$k] = $v;
+        foreach ($this->locales() as $other) {
+            if ($other === $locale) {
+                continue;
+            }
+            foreach ($this->all($other) as $k => $v) {
+                if (!array_key_exists($k, $clean)) {
+                    $clean[$k] = $v;
+                }
             }
         }
         ksort($clean);

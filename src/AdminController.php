@@ -32,6 +32,7 @@ class AdminController
         $locale = $this->rt->localeFromRequest($request);
         $settings = $this->rt->settings();
         $vars['locale'] = $locale;
+        $vars['currentPath'] = $request->getUri()->getPath();
         $vars['theme'] = $this->rt->pageTheme();
         $vars['admin'] = $this->rt->auth()->user();
         $vars['flash'] = $this->takeFlash();
@@ -325,7 +326,6 @@ class AdminController
             'editLocale' => $locale,
             'keys' => $all->keys(),
             'values' => $all->all($locale),
-            'otherLocale' => $locale === 'fr' ? 'en' : 'fr',
         ];
         return $this->render($request, 'translations', $vars, 'manage_translations');
     }
@@ -333,7 +333,7 @@ class AdminController
     public function translationsSave(Request $request, Response $response): Response
     {
         $data = (array) $request->getParsedBody();
-        $rawLocale = is_string($data['locale'] ?? null) ? $data['locale'] : Translations::DEFAULT_LOCALE;
+        $rawLocale = is_string($data['locale'] ?? null) ? $data['locale'] : $this->rt->translations()->defaultLocale();
         $redirectLocale = $this->rt->translations()->normalizeLocale($rawLocale);
         $strings = $data['strings'] ?? [];
         try {

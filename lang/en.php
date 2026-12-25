@@ -41,6 +41,7 @@ return array (
   'email_optional' => 'Email (optional)',
   'invalid_theme' => 'Invalid theme.',
   'invalid_credentials' => 'Invalid username or password.',
+  'language_name' => 'English',
   'latest_articles' => 'Latest articles',
   'login' => 'Log in',
   'login_title' => 'Administrator login',

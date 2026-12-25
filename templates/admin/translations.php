@@ -1,7 +1,6 @@
 <h2><?= $e($t('manage_translations')) ?></h2>
 <p>
-  <a href="/admin/translations?lang=fr">Français</a> ·
-  <a href="/admin/translations?lang=en">English</a>
+  <?php foreach (($locales ?? []) as $i => $code): ?><?= $i > 0 ? ' · ' : '' ?><a href="/admin/translations?lang=<?= $e(rawurlencode($code)) ?>"<?= $code === $editLocale ? ' aria-current="true"' : '' ?>><?= $e(($localeLabel ?? static fn (string $c): string => strtoupper($c))($code)) ?></a><?php endforeach; ?>
   (<?= $e($t('editing_locale')) ?>: <?= $e($editLocale) ?>)
 </p>
 <form method="post" action="/admin/translations?lang=<?= $e($editLocale) ?>">

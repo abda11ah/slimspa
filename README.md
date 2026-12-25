@@ -78,9 +78,14 @@ assets directly) and configures the FrankenPHP worker at `/app/index.php` with
 - **Comments**: validation, server-side CAPTCHA verification (hCaptcha by
   default, `test` provider only when `APP_ENV=test`), fail-closed when
   unconfigured or the verification call fails.
-- **i18n**: `lang/fr.php` / `lang/en.php` editable from the admin panel, served
-  through APCu (60 s TTL, invalidated on save), `?lang=fr|en` locale selection
-  with French default and missing-key fallback to the other locale then the key.
+- **i18n**: available languages are autodetected from `lang/*.php` files (the
+  shipped files are `lang/fr.php` and `lang/en.php`; adding e.g.
+  `lang/de.php` makes German available automatically). Each language file is
+  editable from the admin panel, served through APCu (60 s TTL, invalidated on
+  save), with `?lang=<code>` locale selection, a French default (or the first
+  detected locale), fallback across detected locales then the key, and language
+  switchers generated from the detected list (`language_name` in each file
+  supplies its label).
 - **Security**: authenticated admin routes, CSRF tokens on admin mutations,
   session ID regeneration, idle (30 min) and absolute (8 h) expiration,
   `password_hash(PASSWORD_DEFAULT)`, login throttling (5 failures / 15 min lock),

@@ -45,6 +45,8 @@ class View
             't' => $t,
             'e' => $e,
             'locale' => $locale,
+            'locales' => $this->translations->locales(),
+            'localeLabel' => fn (string $code): string => $this->translations->label($code),
             'theme' => $theme,
             'title' => $title,
             'csrf' => '',
@@ -61,7 +63,7 @@ class View
      */
     public function adminPage(string $template, array $vars, string $title, bool $trix = false): string
     {
-        $locale = (string) ($vars['locale'] ?? Translations::DEFAULT_LOCALE);
+        $locale = (string) ($vars['locale'] ?? $this->translations->defaultLocale());
         $theme = (string) ($vars['theme'] ?? 'default');
         $t = fn (string $k): string => $this->translations->get($k, $locale);
         $e = static fn (mixed $v): string => \BlogCms\e($v);
@@ -69,6 +71,8 @@ class View
             't' => $t,
             'e' => $e,
             'locale' => $locale,
+            'locales' => $this->translations->locales(),
+            'localeLabel' => fn (string $code): string => $this->translations->label($code),
             'theme' => $theme,
             'title' => $title,
             'trix' => $trix,

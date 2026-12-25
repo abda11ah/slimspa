@@ -41,6 +41,7 @@ return array (
   'email_optional' => 'E-mail (optionnel)',
   'invalid_theme' => 'Thème invalide.',
   'invalid_credentials' => 'Nom d’utilisateur ou mot de passe invalide.',
+  'language_name' => 'Français',
   'latest_articles' => 'Derniers articles',
   'login' => 'Connexion',
   'login_title' => 'Connexion administrateur',

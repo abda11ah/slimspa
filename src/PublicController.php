@@ -20,6 +20,7 @@ class PublicController
             'locale' => $locale,
             'tree' => $this->rt->categories()->tree(),
             'articles' => $this->rt->articles()->latest(20),
+            'currentPath' => $request->getUri()->getPath(),
             'title' => $this->rt->translations()->get('site_title', $locale),
         ];
         $html = $this->rt->view()->publicPage('home', $vars, $locale, $this->rt->pageTheme(), $vars['title'], $this->rt->wantsPartial($request));
@@ -42,6 +43,7 @@ class PublicController
             'articles' => $this->rt->articles()->byCategory($id),
             'tree' => $this->rt->categories()->tree(),
             'title' => (string) $cat['name'],
+            'currentPath' => $request->getUri()->getPath(),
         ];
         $html = $this->rt->view()->publicPage('category', $vars, $locale, $this->rt->pageTheme(), $vars['title'], $this->rt->wantsPartial($request));
         return $this->rt->htmlResponse($html);
@@ -68,6 +70,7 @@ class PublicController
             'comment_error' => null,
             'comment_old' => ['author_name' => '', 'author_email' => '', 'body' => ''],
             'title' => (string) $article['title'],
+            'currentPath' => $request->getUri()->getPath(),
         ];
         $html = $this->rt->view()->publicPage('article', $vars, $locale, $this->rt->pageTheme(), $vars['title'], $this->rt->wantsPartial($request));
         return $this->rt->htmlResponse($html);
@@ -120,6 +123,7 @@ class PublicController
                 'comment_error' => $error,
                 'comment_old' => ['author_name' => $author, 'author_email' => $email, 'body' => $body],
                 'title' => (string) $article['title'],
+                'currentPath' => $request->getUri()->getPath(),
             ];
             $html = $this->rt->view()->publicPage('article', $vars, $locale, $this->rt->pageTheme(), $vars['title'], $this->rt->wantsPartial($request));
             return $this->rt->htmlResponse($html, 422);

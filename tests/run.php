@@ -348,6 +348,48 @@ test('translations facade, fallback, cache and safe save', static function () us
     rmTree($tmp);
 });
 
+test('locales are autodetected from lang files', static function (): void {
+    $tmp = sys_get_temp_dir() . '/blogcms-dynlang-' . getmypid() . '-' . bin2hex(random_bytes(3));
+    mkdir($tmp, 0755, true);
+    file_put_contents($tmp . '/fr.php', "<?php return " . var_export(['language_name' => 'Français', 'site_title' => 'Blog FR', 'only_fr' => 'FR val'], true) . ";\n");
+    file_put_contents($tmp . '/en.php', "<?php return " . var_export(['language_name' => 'English', 'site_title' => 'Blog EN'], true) . ";\n");
+    file_put_contents($tmp . '/de.php', "<?php return " . var_export(['language_name' => 'Deutsch', 'site_title' => 'Blog DE'], true) . ";\n");
+    file_put_contents($tmp . '/notes.txt', 'ignored');
+    $t = new Translations($tmp, new ArrayTranslationCache());
+    eq($t->locales(), ['de', 'en', 'fr'], 'locales detected from lang/*.php files');
+    eq($t->defaultLocale(), 'fr', 'French preferred default when present');
+    eq($t->normalizeLocale('de'), 'de', 'detected locale accepted');
+    eq($t->normalizeLocale('xx'), 'fr', 'unknown locale falls back to default');
+    eq($t->normalizeLocale('../storage/secrets'), 'fr', 'traversal locale falls back to default');
+    eq($t->label('de'), 'Deutsch', 'language label from language_name');
+    eq($t->label('zz'), 'ZZ', 'missing label falls back to uppercase code');
+    eq($t->get('site_title', 'de'), 'Blog DE', 'German translation loads');
+    eq($t->get('only_fr', 'de'), 'FR val', 'missing key falls back to default locale');
+    eq($t->get('missing_key', 'de'), 'missing_key', 'missing key falls back to key name');
+    ok(in_array('only_fr', $t->keys(), true), 'keys merge all detected locales');
+    $t->save('de', ['site_title' => 'Blog DE Neu']);
+    eq($t->get('site_title', 'de'), 'Blog DE Neu', 'editing a detected locale works');
+    $threw = false;
+    try {
+        $t->save('zz', ['site_title' => 'x']);
+    } catch (ValidationException) {
+        $threw = true;
+    }
+    ok($threw, 'saving an undetected locale rejected');
+    $threw = false;
+    try {
+        $t->save('../storage/evil', ['site_title' => 'x']);
+    } catch (ValidationException) {
+        $threw = true;
+    }
+    ok($threw, 'saving a traversal locale rejected');
+    unlink($tmp . '/fr.php');
+    $t2 = new Translations($tmp, new ArrayTranslationCache());
+    eq($t2->locales(), ['de', 'en'], 'removing a language file removes it from detected locales');
+    eq($t2->defaultLocale(), 'de', 'default falls back to first detected locale when fr absent');
+    rmTree($tmp);
+});
+
 test('APCu translation cache adapter', static function () use ($root): void {
     $code = 'require ' . var_export($root . '/vendor/autoload.php', true) . ';'
         . '$c = new BlogCms\ApcuTranslationCache();'
@@ -1032,6 +1074,51 @@ test('settings page never exposes stored database password', static function () 
     eq($s, 200, 'settings page loads with extra stored password key');
     notContains($b, 'should-never-render', 'settings page never echoes stored db password');
     (new DataFile($cfgFile, 0600, 0700))->write(['driver' => 'sqlite', 'sqlite_path' => $state['dbPath']]);
+});
+
+test('dynamic language switchers and admin translation editing for a new locale', static function () use ($state, $primary): void {
+    /** @var Client $admin */
+    $admin = $GLOBALS['adminClient'];
+    /** @var string $csrf */
+    $csrf = $GLOBALS['csrf'];
+    $deFile = $state['tmp'] . '/lang/de.php';
+    file_put_contents($deFile, "<?php return " . var_export([
+        'language_name' => 'Deutsch',
+        'site_title' => 'Blog DE',
+        'latest_articles' => 'Neueste Artikel',
+    ], true) . ";\n");
+    try {
+        $anon = new Client($primary['base'], $state['tmp'], 'dynlang');
+        [$s, $h, $b] = $anon->get('/?lang=de');
+        eq($s, 200, 'new detected locale public page 200');
+        contains($b, 'Neueste Artikel', 'new locale translation served');
+        contains($b, 'Deutsch', 'language switcher label comes from detected lang file');
+        contains($b, '/?lang=de', 'public language switcher includes detected locale');
+        [$s, $h, $b] = $anon->get('/category/developpement-web?lang=fr');
+        contains($b, '/category/developpement-web?lang=de', 'public language switcher preserves current path');
+        contains($b, '/category/developpement-web?lang=en', 'public language switcher includes all detected locales');
+        [$s, $h, $b] = $admin->get('/admin/translations?lang=fr');
+        eq($s, 200, 'admin translations page 200 with new locale');
+        contains($b, '/admin/translations?lang=de', 'admin translations language switcher includes detected locale');
+        contains($b, 'Deutsch', 'admin translations switcher uses detected label');
+        [$s, $h, $b] = $admin->get('/admin?lang=en');
+        contains($b, '/admin?lang=de', 'admin layout language switcher preserves admin path and includes new locale');
+        [$s, $h, $b] = $admin->post('/admin/translations?lang=de', [
+            '_csrf' => $csrf, 'locale' => 'de', 'strings' => ['site_title' => 'Blog DE Aktualisiert'],
+        ]);
+        eq($s, 303, 'saving new detected locale redirects');
+        [$s, $h, $b] = $anon->get('/?lang=de');
+        contains($b, 'Blog DE Aktualisiert', 'edited new locale translation served');
+        $loadedDe = include $deFile;
+        eq($loadedDe['site_title'] ?? '', 'Blog DE Aktualisiert', 'new locale language file updated');
+    } finally {
+        @unlink($deFile);
+    }
+    $anon2 = new Client($primary['base'], $state['tmp'], 'dynlang2');
+    [$s, $h, $b] = $anon2->get('/?lang=de');
+    eq($s, 200, 'removed locale falls back safely');
+    contains($b, 'Derniers articles', 'removed locale falls back to default French');
+    notContains($b, '?lang=de', 'removed language file disappears from switcher');
 });
 
 test('database settings switch to MariaDB evidence, recovery and secret handling', static function () use ($state, $primary, $pdo): void {

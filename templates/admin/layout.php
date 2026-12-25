@@ -20,7 +20,10 @@
       <a href="/admin/settings?lang=<?= $e($locale) ?>"><?= $e($t('settings')) ?></a>
       <a href="/admin/password?lang=<?= $e($locale) ?>"><?= $e($t('change_password')) ?></a>
       <a href="/?lang=<?= $e($locale) ?>" target="_blank"><?= $e($t('view_site')) ?></a>
-      <a href="/?lang=fr">fr</a> <a href="/?lang=en">en</a>
+      <?php $switchPath = $currentPath ?? '/admin'; ?>
+      <?php foreach (($locales ?? []) as $code): ?>
+        <a href="<?= $e($switchPath . '?lang=' . rawurlencode($code)) ?>"<?= $code === $locale ? ' aria-current="true"' : '' ?>><?= $e(($localeLabel ?? static fn (string $c): string => strtoupper($c))($code)) ?></a>
+      <?php endforeach; ?>
       <form method="post" action="/admin/logout?lang=<?= $e($locale) ?>" style="display:inline">
         <input type="hidden" name="_csrf" value="<?= $e($csrf) ?>">
         <button type="submit" class="small outline"><?= $e($t('logout')) ?></button>
