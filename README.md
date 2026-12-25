@@ -59,7 +59,7 @@ entry, and PHP's built-in server serves `public/assets/*` directly.
 docker compose up --build
 ```
 
-The image is based on `dunglas/frankenphp:1-php8.4-alpine` with
+The image is based on `dunglas/frankenphp:alpine` with
 `APP_ENV=production`; the default host port is `8088` (override with
 `WEB_PORT=8080 docker compose up --build`). The Caddyfile roots at `/app/public` (serving static
 assets directly) and configures the FrankenPHP worker at `/app/index.php` with

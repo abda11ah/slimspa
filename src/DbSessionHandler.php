@@ -5,11 +5,52 @@ declare(strict_types=1);
 namespace BlogCms;
 
 use SessionHandlerInterface;
+use SessionIdInterface;
+use SessionUpdateTimestampHandlerInterface;
 
-class DbSessionHandler implements SessionHandlerInterface
+class DbSessionHandler implements SessionHandlerInterface, SessionIdInterface, SessionUpdateTimestampHandlerInterface
 {
     public function __construct(private readonly Database $db, private readonly int $gcMaxLifetime)
     {
+    }
+
+    public function create_sid(): string
+    {
+        return bin2hex(random_bytes(32));
+    }
+
+    public function validateId(string $id): bool
+    {
+        try {
+            $row = $this->db->fetchOne('SELECT last_activity FROM sessions WHERE id = ?', [$id]);
+            if ($row === null) {
+                return false;
+            }
+            if ((int) $row['last_activity'] < time() - $this->gcMaxLifetime) {
+                $this->db->execute('DELETE FROM sessions WHERE id = ?', [$id]);
+                return false;
+            }
+            return true;
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
+    public function updateTimestamp(string $id, string $data): bool
+    {
+        try {
+            $now = time();
+            $updated = $this->db->execute(
+                'UPDATE sessions SET last_activity = ? WHERE id = ?',
+                [$now, $id]
+            );
+            if ($updated === 0) {
+                return $this->write($id, $data);
+            }
+            return true;
+        } catch (\Throwable) {
+            return false;
+        }
     }
 
     public function open(string $path, string $name): bool

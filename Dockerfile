@@ -1,11 +1,11 @@
-FROM dunglas/frankenphp:1-php8.4-alpine
+FROM dunglas/frankenphp:alpine
 
 RUN install-php-extensions pdo_sqlite pdo_mysql apcu mbstring intl curl
 
 WORKDIR /app
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
-COPY composer.json composer.lock ./
+COPY composer.json ./
 RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
 
 COPY . .

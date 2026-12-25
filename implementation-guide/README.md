@@ -14,7 +14,7 @@ in this repository are:
 
 - **Backend**: Slim 4 (`slim/slim`, `slim/psr7`) with PSR-4 namespace `BlogCms\` in `src/`.
 - **Runtime / deployment**: FrankenPHP worker mode via `index.php` and `Dockerfile`
-  (`dunglas/frankenphp:1-php8.4-alpine`), `docker-compose.yml`, `Caddyfile`.
+  (`dunglas/frankenphp:alpine`), `docker-compose.yml`, `Caddyfile`.
 - **Database**: SQLite default (`storage/database.sqlite`, configured via `storage/database.php`)
   or MariaDB; scripts in `config/schema*.sql`, `config/init*.sql`, initializer `bin/db-init.php`.
 - **Frontend**: server-rendered shell + Mujs.js partial navigation (`public/assets/mu.min.js`,

@@ -15,10 +15,9 @@ class Auth
         if (session_status() === PHP_SESSION_ACTIVE) {
             return;
         }
-        $handler = new DbSessionHandler($this->db, $this->config->sessionAbsoluteSeconds());
-        session_set_save_handler($handler, true);
         $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
             || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+        session_name('blogcms_session');
         session_set_cookie_params([
             'lifetime' => 0,
             'path' => '/',
@@ -26,7 +25,8 @@ class Auth
             'secure' => $https,
             'samesite' => 'Lax',
         ]);
-        session_name('blogcms_session');
+        $handler = new DbSessionHandler($this->db, $this->config->sessionAbsoluteSeconds());
+        session_set_save_handler($handler, true);
         @session_start();
     }
 
