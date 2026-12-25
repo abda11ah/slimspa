@@ -9,6 +9,7 @@ COPY composer.json composer.lock ./
 RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
 
 COPY . .
+COPY Caddyfile /etc/frankenphp/Caddyfile
 RUN mkdir -p storage && chown -R www-data:www-data storage lang
 
 ENV APP_ENV=production

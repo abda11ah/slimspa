@@ -60,10 +60,29 @@ docker compose up --build
 ```
 
 The image is based on `dunglas/frankenphp:1-php8.4-alpine` with
-`APP_ENV=production`. The Caddyfile roots at `/app/public` (serving static
+`APP_ENV=production`; the default host port is `8088` (override with
+`WEB_PORT=8080 docker compose up --build`). The Caddyfile roots at `/app/public` (serving static
 assets directly) and configures the FrankenPHP worker at `/app/index.php` with
 `match *` so non-static requests run through `index.php` in worker mode.
 `storage/` and `lang/` are mounted for persistence and admin edits.
+
+### Manage with Dockge (optional)
+
+Dockge can manage this project directory as a Compose stack directly. For
+example, run Dockge locally with the project's parent directory as the stacks
+directory, then open the `slimspa` stack in the Dockge UI:
+
+```bash
+docker run -d --name dockge --restart unless-stopped -p 5001:5001 \
+  -v /var/run/docker.sock:/var/run/docker.sock \
+  -v /opt/dockge/data:/app/data \
+  -v /path/to/projects:/path/to/projects \
+  -e DOCKGE_STACKS_DIR=/path/to/projects \
+  louislam/dockge:1
+```
+
+Click **Restart** in the stack view after changing `docker-compose.yml` or
+rebuilding the image; `storage/` and `lang/` persist across restarts.
 
 ## Features
 
