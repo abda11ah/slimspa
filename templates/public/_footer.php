@@ -1,6 +1,7 @@
 <?php
 $footerHtml = $footer_html ?? '';
 $switchPath = $currentPath ?? '/';
+$currentQuery = $currentQuery ?? [];
 ?>
 <footer class="site-footer">
   <div class="container">
@@ -15,7 +16,7 @@ $switchPath = $currentPath ?? '/';
             <span class="visually-hidden"><?= $e($t('language')) ?></span>
             <select id="language-select" name="lang" data-language-switch aria-label="<?= $e($t('select_language')) ?>">
               <?php foreach (($locales ?? []) as $code): ?>
-                <option value="<?= $e($switchPath . '?lang=' . rawurlencode($code)) ?>"<?= $code === ($locale ?? '') ? ' selected' : '' ?>><?= $e(($localeLabel ?? static fn (string $c): string => strtoupper($c))($code)) ?></option>
+                <option value="<?= $e(\SlimSPA\langSwitchUrl($switchPath, $currentQuery, $code)) ?>" data-locale="<?= $e($code) ?>"<?= $code === ($locale ?? '') ? ' selected' : '' ?>><?= $e(($localeLabel ?? static fn (string $c): string => strtoupper($c))($code)) ?></option>
               <?php endforeach; ?>
             </select>
           </label>

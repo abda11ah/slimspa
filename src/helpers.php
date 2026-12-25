@@ -32,6 +32,19 @@ function excerpt(string $html, int $length = 150): string
     return rtrim(mb_substr($text, 0, $length)) . '…';
 }
 
+/**
+ * Build a language-switch URL for the current page, replacing only `lang` and
+ * preserving every other query parameter (q, page, filters, ...).
+ *
+ * @param array<string, mixed> $query
+ */
+function langSwitchUrl(string $path, array $query, string $locale): string
+{
+    $path = $path === '' ? '/' : $path;
+    $query['lang'] = $locale;
+    return $path . '?' . http_build_query($query, '', '&', PHP_QUERY_RFC3986);
+}
+
 function formatBytes(int $bytes): string
 {
     if ($bytes < 1024) {

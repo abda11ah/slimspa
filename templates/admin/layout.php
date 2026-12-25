@@ -21,7 +21,7 @@
             <select id="language-select" name="lang" data-language-switch aria-label="<?= $e($t('select_language')) ?>">
               <?php $switchPath = $currentPath ?? '/admin'; ?>
               <?php foreach (($locales ?? []) as $code): ?>
-                <option value="<?= $e($switchPath . '?lang=' . rawurlencode($code)) ?>"<?= $code === $locale ? ' selected' : '' ?>><?= $e(($localeLabel ?? static fn (string $c): string => strtoupper($c))($code)) ?></option>
+                <option value="<?= $e(\SlimSPA\langSwitchUrl($switchPath, $currentQuery ?? [], $code)) ?>" data-locale="<?= $e($code) ?>"<?= $code === $locale ? ' selected' : '' ?>><?= $e(($localeLabel ?? static fn (string $c): string => strtoupper($c))($code)) ?></option>
               <?php endforeach; ?>
             </select>
           </label>

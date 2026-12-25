@@ -78,6 +78,7 @@ class AdminController
         $settings = $this->rt->settings();
         $vars['locale'] = $locale;
         $vars['currentPath'] = $request->getUri()->getPath();
+        $vars['currentQuery'] = $request->getQueryParams();
         $vars['theme'] = $this->rt->pageTheme();
         $vars['admin'] = $this->rt->auth()->user();
         $vars['flash'] = $this->takeFlash();

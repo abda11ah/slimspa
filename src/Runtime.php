@@ -121,6 +121,7 @@ class Runtime
             'sitemap_in_menu' => Settings::bool($settings->get('sitemap_in_menu', '1')),
             'downloads_in_menu' => Settings::bool($settings->get('downloads_in_menu', '1')),
             'currentPath' => $request->getUri()->getPath(),
+            'currentQuery' => $request->getQueryParams(),
         ];
     }
 

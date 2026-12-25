@@ -2,10 +2,64 @@
 (function () {
   'use strict';
 
-  // Language selector dropdowns (dynamic locales) navigate on change.
+  // Language selector dropdowns (dynamic locales) navigate on change and keep
+  // the current path + query parameters, including after MuJS SPA navigation
+  // (header/footer live outside #app and must be refreshed in place).
+  function localeSwitchUrl(code, baseHref) {
+    var url = new URL(baseHref || window.location.href, window.location.origin);
+    url.searchParams.set('lang', code);
+    return url.pathname + url.search;
+  }
+
+  function refreshLanguageSelectors(baseHref) {
+    document.querySelectorAll('[data-language-switch]').forEach(function (select) {
+      var selected = select.querySelector('option[selected]');
+      var selectedCode = selected ? selected.getAttribute('data-locale') : null;
+      if (!selectedCode) {
+        selectedCode = document.documentElement.getAttribute('lang') || '';
+      }
+      select.querySelectorAll('option').forEach(function (option) {
+        var code = option.getAttribute('data-locale');
+        if (!code) {
+          try {
+            code = new URL(option.value, window.location.origin).searchParams.get('lang');
+          } catch (e) {
+            code = '';
+          }
+          if (code) {
+            option.setAttribute('data-locale', code);
+          }
+        }
+        if (code) {
+          option.value = localeSwitchUrl(code, baseHref);
+          option.selected = code === selectedCode;
+        }
+      });
+    });
+  }
+
+  refreshLanguageSelectors();
+  document.addEventListener('mu:after-render', function (event) {
+    var finalUrl = event && event.detail && event.detail.finalUrl ? event.detail.finalUrl : null;
+    refreshLanguageSelectors(finalUrl);
+  });
+  window.addEventListener('popstate', function () {
+    refreshLanguageSelectors();
+  });
   document.querySelectorAll('[data-language-switch]').forEach(function (select) {
     select.addEventListener('change', function () {
-      if (select.value) {
+      var option = select.options[select.selectedIndex];
+      var code = option ? option.getAttribute('data-locale') : null;
+      if (!code && option) {
+        try {
+          code = new URL(option.value, window.location.origin).searchParams.get('lang');
+        } catch (e) {
+          code = null;
+        }
+      }
+      if (code) {
+        window.location.href = localeSwitchUrl(code);
+      } else if (select.value) {
         window.location.href = select.value;
       }
     });

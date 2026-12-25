@@ -1,0 +1,15 @@
+.git
+.gitignore
+.gitattributes
+.githooks
+.claude
+.cwf
+.cwf-agents
+.cwf-rules
+.cwf-skills
+AGENTS.md
+CLAUDE.md
+opencode.json
+vendor
+storage
+implementation-guide
