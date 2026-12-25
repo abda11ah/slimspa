@@ -1,5 +1,6 @@
 <?php
 $footerHtml = $footer_html ?? '';
+$switchPath = $currentPath ?? '/';
 ?>
 <footer class="site-footer">
   <div class="container">
@@ -7,7 +8,17 @@ $footerHtml = $footer_html ?? '';
       <div class="site-footer-extra"><?= \BlogCms\RichText::sanitize($footerHtml) ?></div>
     <?php endif; ?>
     <div class="hstack justify-between footer-inner">
-      <p class="text-light">&copy; <?= date('Y') ?> <?= $e($t('site_title')) ?></p>
+      <div class="hstack footer-left">
+        <p class="text-light">&copy; <?= date('Y') ?> <?= $e($t('site_title')) ?></p>
+        <label class="unstyled language-picker">
+          <span class="visually-hidden"><?= $e($t('language')) ?></span>
+          <select id="language-select" data-language-switch aria-label="<?= $e($t('select_language')) ?>">
+            <?php foreach (($locales ?? []) as $code): ?>
+              <option value="<?= $e($switchPath . '?lang=' . rawurlencode($code)) ?>"<?= $code === ($locale ?? '') ? ' selected' : '' ?>><?= $e(($localeLabel ?? static fn (string $c): string => strtoupper($c))($code)) ?></option>
+            <?php endforeach; ?>
+          </select>
+        </label>
+      </div>
       <nav class="hstack" aria-label="Footer navigation">
         <a href="/search?lang=<?= $e($locale) ?>"><?= $e($t('search')) ?></a>
         <?php if (!empty($sitemap_in_menu)): ?>

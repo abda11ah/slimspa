@@ -23,7 +23,7 @@ Execute the implementation for the redesign and new CMS features.
 
 ### Step 2: Core Implementation
 - Added `PageRepository`, `DownloadRepository`, `DateFormatter`; extended `ArticleRepository` (published_at, in_menu, pagination/search) and `CategoryRepository` (pagination/search); extended `Settings` defaults/items-per-page/bool helpers.
-- Rewrote public layout/chrome with editorial hero/featured/cards design, topbar dynamic language dropdown, recursive `<details>` submenus, header search, footer with Admin link; rendered via oat.ink components/variables.
+- Rewrote public layout/chrome with editorial hero/featured/cards design, footer language dropdown, recursive `<details>` submenus, header search, footer with Admin link; rendered via oat.ink components/variables.
 - Added routes/templates for `/page/{slug}`, `/search`, `/sitemap`, `/sitemap.xml`, `/downloads`, `/downloads/{id}/file`, `/site/logo`; admin CRUD for pages and downloads.
 - Admin layout switched to oat CSS tabs; settings gained header/footer/logo, menu toggles, items-per-page, login CAPTCHA and password fieldset; language selector is a dynamic dropdown; theme select previews live via `app.js`.
 - Added safe upload storage/permissions, attachment streaming, automatic idempotent schema migration (`Database::migrate`), and mutable DataFile opcache invalidation.

@@ -20,3 +20,4 @@ Added backend/controllers/repositories/templates/assets, SQLite+MariaDB schema/i
 - Front/admin search + oat pagination; safe upload storage; automatic idempotent schema upgrade for existing databases; DataFile opcache invalidation.
 - SQLite/MariaDB schema/init updates, lang fr/en keys, README updates, tests/run.php extended.
 - Fixed MuJS intercepting `/admin`, download-file and XML links (native full-page navigation + `mu-disabled` guards), added public navigation/language links on the admin login page, and made logout redirect to the public index (`/?lang=...`) instead of looping on `/admin/login`.
+- Removed the public `.topbar` bar entirely; footer Admin link remains and the dynamic language dropdown moved into the footer.

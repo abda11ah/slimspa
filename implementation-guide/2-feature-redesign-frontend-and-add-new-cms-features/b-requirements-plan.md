@@ -22,7 +22,7 @@ oat.ink components and vanilla JS/CSS instead of adding new libraries.
 
 ## Functional Requirements
 ### Core Features
-- **FR1**: New editorial public design using oat.ink: topbar with dynamic language dropdown, brand/logo header, category menu with recursive submenus, search bar, hero featured article + featured posts, card grid, section heading, footer with Admin link.
+- **FR1**: New editorial public design using oat.ink: dynamic language dropdown in footer, brand/logo header, category menu with recursive submenus, search bar, hero featured article + featured posts, card grid, section heading, footer with Admin link.
 - **FR2**: Static pages CRUD (Trix body, slug, main-menu option, no datetime, public route `/page/{slug}`) and articles with optional main-menu placement and publish datetime formatted by active language `date_style`.
 - **FR3**: Dynamic `/sitemap` HTML page and `/sitemap.xml`, each menu item toggleable from admin settings for sitemap/downloads.
 - **FR4**: Downloads admin upload/list/search/paginate/edit/delete and public `/downloads` page + safe file stream outside web root.

@@ -4,8 +4,6 @@ $pages = $pages ?? [];
 $menuArticles = $menuArticles ?? [];
 $logoUrl = $logoUrl ?? '';
 $headerHtml = $header_html ?? '';
-$currentPath = $currentPath ?? '/';
-$switchPath = $currentPath;
 $renderMenuNodes = function (array $nodes) use (&$renderMenuNodes, $e, $locale): string {
     $out = '';
     foreach ($nodes as $node) {
@@ -23,24 +21,6 @@ $renderMenuNodes = function (array $nodes) use (&$renderMenuNodes, $e, $locale):
     return $out;
 };
 ?>
-<div class="topbar">
-  <div class="container hstack justify-between topbar-inner">
-    <div class="hstack topbar-left">
-      <label class="unstyled language-picker">
-        <span class="visually-hidden"><?= $e($t('language')) ?></span>
-        <select id="language-select" data-language-switch aria-label="<?= $e($t('select_language')) ?>">
-          <?php foreach (($locales ?? []) as $code): ?>
-            <option value="<?= $e($switchPath . '?lang=' . rawurlencode($code)) ?>"<?= $code === ($locale ?? '') ? ' selected' : '' ?>><?= $e(($localeLabel ?? static fn (string $c): string => strtoupper($c))($code)) ?></option>
-          <?php endforeach; ?>
-        </select>
-      </label>
-    </div>
-    <div class="hstack topbar-right">
-      <a class="topbar-link" href="/admin/login?lang=<?= $e($locale) ?>" mu-disabled><?= $e($t('login')) ?></a>
-      <a class="button small" href="/admin/login?lang=<?= $e($locale) ?>" mu-disabled><?= $e($t('admin')) ?></a>
-    </div>
-  </div>
-</div>
 <header class="site-header">
   <div class="container hstack justify-between header-inner">
     <a class="brand hstack unstyled" href="/?lang=<?= $e($locale) ?>">

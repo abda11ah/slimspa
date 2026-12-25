@@ -25,7 +25,7 @@ live theme preview, password fieldset, login CAPTCHA, date_style).
 **Existing code touched:** Public/admin templates, `src/` controllers/repositories/runtime, config SQL schema/seed, lang files, assets, tests, README.
 
 ## Success Criteria
-- [x] Public pages use the new editorial layout (topbar, header nav/search, hero + featured sidebar, cards, section heading, footer admin link) built on oat.ink classes/components/variables.
+- [x] Public pages use the new editorial layout (header nav/search, hero + featured sidebar, cards, section heading, footer admin link) built on oat.ink classes/components/variables.
 - [x] All new AGENTS.md features work: static pages, article publish datetime with lang `date_style` + optional menu, dynamic sitemap page + XML, public downloads with admin upload, editable header/footer/logo, recursive CSS submenus, admin tabs, password fieldset in Settings, dynamic language dropdown, live theme preview, front/admin search + pagination + items-per-page setting, login CAPTCHA toggle.
 - [x] Existing behavior and security remain intact; `php -d apc.enable_cli=1 tests/run.php` passes.
 - [x] Browser E2E (Playwright/Chromium via Browser skill) passes with screenshots and no console errors.
