@@ -21,6 +21,8 @@
       <?php endforeach; ?>
     </select>
   </div>
-  <button type="submit"><?= $e($t('save')) ?></button>
-  <a href="/admin/categories?lang=<?= $e($locale) ?>"><?= $e($t('cancel')) ?></a>
+  <div class="hstack">
+    <button type="submit"><?= $e($t('save')) ?></button>
+    <a class="button outline" href="/admin/categories?lang=<?= $e($locale) ?>"><?= $e($t('cancel')) ?></a>
+  </div>
 </form>
