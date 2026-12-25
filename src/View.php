@@ -97,10 +97,12 @@ class View
 
     /**
      * @param array<string, mixed> $vars
+     * @param array<string, mixed> $extra Shell/chrome vars (menus, logo, header/footer HTML)
      */
-    public function errorPage(string $message, int $status, string $locale, string $theme, bool $partial): string
+    public function errorPage(string $message, int $status, string $locale, string $theme, bool $partial, array $extra = []): string
     {
         $title = 'Error ' . $status;
-        return $this->publicPage('error', ['message' => $message, 'status' => $status], $locale, $theme, $title, $partial);
+        $vars = array_merge($extra, ['message' => $message, 'status' => $status]);
+        return $this->publicPage('error', $vars, $locale, $theme, $title, $partial);
     }
 }

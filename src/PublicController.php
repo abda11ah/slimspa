@@ -15,36 +15,10 @@ class PublicController
     {
     }
 
-    /**
-     * Build the layout/chrome data shared by every public page. Missing/undefined
-     * keys in error pages fall back in the templates so errors can render even
-     * when the database is unavailable.
-     *
-     * @return array<string, mixed>
-     */
-    private function shellVars(Request $request, string $locale): array
-    {
-        $settings = $this->rt->settings();
-        $logo = trim($settings->get('logo_filename', ''));
-        return [
-            'locale' => $locale,
-            'tree' => $this->rt->categories()->tree(),
-            'pages' => $this->rt->pages()->inMenu(),
-            'menuArticles' => $this->rt->articles()->inMenu(),
-            'settings' => $settings->all(),
-            'logoUrl' => $logo === '' ? '' : '/site/logo?v=' . rawurlencode($logo),
-            'header_html' => $settings->get('header_html', ''),
-            'footer_html' => $settings->get('footer_html', ''),
-            'sitemap_in_menu' => Settings::bool($settings->get('sitemap_in_menu', '1')),
-            'downloads_in_menu' => Settings::bool($settings->get('downloads_in_menu', '1')),
-            'currentPath' => $request->getUri()->getPath(),
-        ];
-    }
-
     /** @param array<string, mixed> $vars */
     private function renderPublic(Request $request, string $template, array $vars, string $locale, int $status = 200): Response
     {
-        $shell = $this->shellVars($request, $locale);
+        $shell = $this->rt->publicShellVars($request, $locale);
         $all = array_merge($shell, $vars, ['locale' => $locale]);
         $title = (string) ($all['title'] ?? $this->rt->translations()->get('site_title', $locale));
         $html = $this->rt->view()->publicPage(

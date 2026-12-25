@@ -99,6 +99,31 @@ class Runtime
         return Settings::resolveTheme($this->settings()->get('theme', 'default'));
     }
 
+    /**
+     * Site chrome data shared by public pages and the error page (menus, logo,
+     * header/footer content, menu toggles and current path).
+     *
+     * @return array<string, mixed>
+     */
+    public function publicShellVars(\Psr\Http\Message\ServerRequestInterface $request, string $locale): array
+    {
+        $settings = $this->settings();
+        $logo = trim($settings->get('logo_filename', ''));
+        return [
+            'locale' => $locale,
+            'tree' => $this->categories()->tree(),
+            'pages' => $this->pages()->inMenu(),
+            'menuArticles' => $this->articles()->inMenu(),
+            'settings' => $settings->all(),
+            'logoUrl' => $logo === '' ? '' : '/site/logo?v=' . rawurlencode($logo),
+            'header_html' => $settings->get('header_html', ''),
+            'footer_html' => $settings->get('footer_html', ''),
+            'sitemap_in_menu' => Settings::bool($settings->get('sitemap_in_menu', '1')),
+            'downloads_in_menu' => Settings::bool($settings->get('downloads_in_menu', '1')),
+            'currentPath' => $request->getUri()->getPath(),
+        ];
+    }
+
     public function htmlResponse(string $html, int $status = 200): \Psr\Http\Message\ResponseInterface
     {
         $res = new \Slim\Psr7\Response();

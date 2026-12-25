@@ -42,14 +42,17 @@ class ErrorHandler
     {
         $locale = $this->rt->localeFromRequest($request);
         $theme = Settings::resolveTheme(null);
+        $shell = [];
         try {
-            // Keep the saved global theme on 404/error pages; fall back to the
-            // default only when the database/settings are unavailable (e.g. 500).
+            // Keep the saved global theme and site chrome (menu/header/footer)
+            // on 404/error pages; fall back to defaults only when the database
+            // or settings are unavailable (e.g. 500 during DB failure).
             $theme = $this->rt->pageTheme();
+            $shell = $this->rt->publicShellVars($request, $locale);
         } catch (\Throwable) {
         }
         $partial = $this->rt->wantsPartial($request);
-        $html = $this->rt->view()->errorPage($message, $status, $locale, $theme, $partial);
+        $html = $this->rt->view()->errorPage($message, $status, $locale, $theme, $partial, $shell);
         return $this->rt->htmlResponse($html, $status);
     }
 }
