@@ -8,7 +8,7 @@ category hierarchy with a hCaptcha-protected public comment form.
 
 ## Requirements
 
-- PHP 8.2+ CLI with `pdo_sqlite`, `pdo_mysql` (optional), `mbstring`, `dom`,
+- PHP 8.5+ CLI with `pdo_sqlite`, `pdo_mysql` (optional), `mbstring`, `dom`,
   `curl`, and `apcu` (recommended; translations fall back to per-request memory
   without it)
 - Composer
@@ -134,22 +134,6 @@ rebuilding the image; `storage/` and `lang/` persist across restarts.
   (`production`, `development`, `test`); unset or unrecognised values behave as
   production.
 
-## Tests
-
-```bash
-php tests/run.php
-```
-
-The single command runs unit checks (repositories/closure table, slug, rich
-text, date formatting, translations and cache façade/APCu, CAPTCHA, database
-config switching) and HTTP integration checks against a PHP built-in server with
-isolated temporary config/lang/storage copies (including static pages, article
-menus/dates, downloads upload/stream/delete, search/pagination, editable
-header/footer/logo, login CAPTCHA, sitemap), plus the worker-mode stub check and
-static Docker/Caddyfile checks. No Docker daemon, live hCaptcha or MariaDB
-server is required. A Playwright browser walkthrough lives in the task scratch
-directory (not committed).
-
 ## Project layout
 
 - `index.php` — front controller / FrankenPHP worker entry
@@ -161,5 +145,4 @@ directory (not committed).
 - `config/` — SQL schema/seed scripts (SQLite and MariaDB)
 - `lang/` — editable language files
 - `storage/` — runtime database/config/secrets/uploads/downloads (git-ignored, owner-only)
-- `tests/run.php` — test suite
 - `Dockerfile`, `docker-compose.yml`, `Caddyfile` — FrankenPHP deployment
