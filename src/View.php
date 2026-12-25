@@ -47,15 +47,21 @@ class View
             'locale' => $locale,
             'locales' => $this->translations->locales(),
             'localeLabel' => fn (string $code): string => $this->translations->label($code),
+            'formatDate' => fn (?string $dt, ?string $loc = null): string => DateFormatter::format(
+                $dt,
+                $this->translations->get('date_style', $loc ?? $locale),
+                $loc ?? $locale
+            ),
             'theme' => $theme,
             'title' => $title,
             'csrf' => '',
         ];
-        $content = $this->render('public/' . $template, array_merge($base, $vars));
+        $all = array_merge($base, $vars);
+        $content = $this->render('public/' . $template, $all);
         if ($partial) {
             return '<title>' . $e($title) . "</title>\n" . '<div id="app">' . $content . '</div>';
         }
-        return $this->render('public/layout', array_merge($base, ['content' => $content]));
+        return $this->render('public/layout', array_merge($all, ['content' => $content]));
     }
 
     /**
@@ -73,14 +79,20 @@ class View
             'locale' => $locale,
             'locales' => $this->translations->locales(),
             'localeLabel' => fn (string $code): string => $this->translations->label($code),
+            'formatDate' => fn (?string $dt, ?string $loc = null): string => DateFormatter::format(
+                $dt,
+                $this->translations->get('date_style', $loc ?? $locale),
+                $loc ?? $locale
+            ),
             'theme' => $theme,
             'title' => $title,
             'trix' => $trix,
             'csrf' => Csrf::token(),
             'admin' => $vars['admin'] ?? null,
         ];
-        $content = $this->render('admin/' . $template, array_merge($layoutVars, $vars));
-        return $this->render('admin/layout', array_merge($layoutVars, ['content' => $content]));
+        $all = array_merge($layoutVars, $vars);
+        $content = $this->render('admin/' . $template, $all);
+        return $this->render('admin/layout', array_merge($all, ['content' => $content]));
     }
 
     /**

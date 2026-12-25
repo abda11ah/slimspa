@@ -82,6 +82,16 @@ class Config
         return $this->storageDir() . '/database.sqlite';
     }
 
+    public function uploadsDir(): string
+    {
+        return $this->storageDir() . '/uploads';
+    }
+
+    public function downloadsDir(): string
+    {
+        return $this->storageDir() . '/downloads';
+    }
+
     public function databaseConfig(): DataFile
     {
         return new DataFile($this->databaseConfigPath(), 0600, 0700);

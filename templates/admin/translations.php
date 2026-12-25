@@ -1,8 +1,5 @@
 <h2><?= $e($t('manage_translations')) ?></h2>
-<p>
-  <?php foreach (($locales ?? []) as $i => $code): ?><?= $i > 0 ? ' · ' : '' ?><a href="/admin/translations?lang=<?= $e(rawurlencode($code)) ?>"<?= $code === $editLocale ? ' aria-current="true"' : '' ?>><?= $e(($localeLabel ?? static fn (string $c): string => strtoupper($c))($code)) ?></a><?php endforeach; ?>
-  (<?= $e($t('editing_locale')) ?>: <?= $e($editLocale) ?>)
-</p>
+<p class="text-light"><?= $e($t('editing_locale')) ?>: <strong><?= $e(($localeLabel ?? static fn (string $c): string => strtoupper($c))($editLocale)) ?></strong></p>
 <form method="post" action="/admin/translations?lang=<?= $e($editLocale) ?>">
   <input type="hidden" name="_csrf" value="<?= $e($csrf) ?>">
   <input type="hidden" name="locale" value="<?= $e($editLocale) ?>">

@@ -20,6 +20,13 @@ class AppFactory
         $app->get('/', [$public, 'home']);
         $app->get('/category/{slug}', [$public, 'category']);
         $app->get('/article/{slug}', [$public, 'article']);
+        $app->get('/page/{slug}', [$public, 'page']);
+        $app->get('/search', [$public, 'search']);
+        $app->get('/sitemap', [$public, 'sitemap']);
+        $app->get('/sitemap.xml', [$public, 'sitemapXml']);
+        $app->get('/downloads', [$public, 'downloads']);
+        $app->get('/downloads/{id:[0-9]+}/file', [$public, 'downloadFile']);
+        $app->get('/site/logo', [$public, 'logo']);
         $app->post('/article/{slug}/comment', [$public, 'comment']);
 
         $app->get('/admin/login', [$admin, 'loginForm']);
@@ -40,6 +47,20 @@ class AppFactory
         $app->get('/admin/articles/{id:[0-9]+}/edit', [$admin, 'articleEdit']);
         $app->post('/admin/articles/{id:[0-9]+}', [$admin, 'articleUpdate']);
         $app->post('/admin/articles/{id:[0-9]+}/delete', [$admin, 'articleDelete']);
+
+        $app->get('/admin/pages', [$admin, 'pages']);
+        $app->get('/admin/pages/new', [$admin, 'pageNew']);
+        $app->post('/admin/pages', [$admin, 'pageCreate']);
+        $app->get('/admin/pages/{id:[0-9]+}/edit', [$admin, 'pageEdit']);
+        $app->post('/admin/pages/{id:[0-9]+}', [$admin, 'pageUpdate']);
+        $app->post('/admin/pages/{id:[0-9]+}/delete', [$admin, 'pageDelete']);
+
+        $app->get('/admin/downloads', [$admin, 'downloads']);
+        $app->get('/admin/downloads/new', [$admin, 'downloadNew']);
+        $app->post('/admin/downloads', [$admin, 'downloadCreate']);
+        $app->get('/admin/downloads/{id:[0-9]+}/edit', [$admin, 'downloadEdit']);
+        $app->post('/admin/downloads/{id:[0-9]+}', [$admin, 'downloadUpdate']);
+        $app->post('/admin/downloads/{id:[0-9]+}/delete', [$admin, 'downloadDelete']);
 
         $app->get('/admin/translations', [$admin, 'translations']);
         $app->post('/admin/translations', [$admin, 'translationsSave']);

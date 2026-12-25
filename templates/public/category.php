@@ -1,32 +1,37 @@
-<?php include __DIR__ . '/_header.php'; ?>
 <main class="container">
   <nav class="breadcrumbs" aria-label="Breadcrumb">
-    <a href="/?lang=<?= $e($locale) ?>"><?= $e($t('breadcrumb_home')) ?></a>
-    <?php foreach ($breadcrumbs as $crumb): ?>
-      / <a href="/category/<?= $e($crumb['slug']) ?>?lang=<?= $e($locale) ?>"><?= $e($crumb['name']) ?></a>
-    <?php endforeach; ?>
+    <ol class="unstyled hstack">
+      <li><a class="unstyled" href="/?lang=<?= $e($locale) ?>"><?= $e($t('breadcrumb_home')) ?></a></li>
+      <?php foreach ($breadcrumbs as $crumb): ?>
+        <li aria-hidden="true">/</li>
+        <li><a class="unstyled" href="/category/<?= $e($crumb['slug']) ?>?lang=<?= $e($locale) ?>"><?= $e($crumb['name']) ?></a></li>
+      <?php endforeach; ?>
+    </ol>
   </nav>
   <h2><?= $e($category['name']) ?></h2>
   <?php if ($children): ?>
-    <section>
+    <section class="section-block">
       <h3><?= $e($t('subcategories')) ?></h3>
-      <ul>
+      <ul class="unstyled hstack">
         <?php foreach ($children as $child): ?>
-          <li><a href="/category/<?= $e($child['slug']) ?>?lang=<?= $e($locale) ?>"><?= $e($child['name']) ?></a></li>
+          <li><a class="badge outline" href="/category/<?= $e($child['slug']) ?>?lang=<?= $e($locale) ?>"><?= $e($child['name']) ?></a></li>
         <?php endforeach; ?>
       </ul>
     </section>
   <?php endif; ?>
-  <section>
+  <section class="section-block">
     <h3><?= $e($t('articles')) ?></h3>
     <?php if (!$articles): ?>
-      <p><?= $e($t('no_articles')) ?></p>
+      <p class="text-light"><?= $e($t('no_articles')) ?></p>
     <?php else: ?>
-      <ul class="article-list">
-        <?php foreach ($articles as $a): ?>
-          <li><a href="/article/<?= $e($a['slug']) ?>?lang=<?= $e($locale) ?>"><?= $e($a['title']) ?></a></li>
+      <div class="row card-grid">
+        <?php foreach ($articles as $article): ?>
+          <div class="col-4">
+            <?php include __DIR__ . '/_article_card.php'; ?>
+          </div>
         <?php endforeach; ?>
-      </ul>
+      </div>
     <?php endif; ?>
+    <?= \BlogCms\renderPagination((int) $page, (int) $totalPages, $pageUrl, (string) $category['name']) ?>
   </section>
 </main>

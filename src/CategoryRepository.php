@@ -68,6 +68,59 @@ class CategoryRepository
         return $build(0);
     }
 
+    /** @return list<array<string, mixed>> */
+    public function paginated(?string $q, int $limit, int $offset): array
+    {
+        $q = trim((string) $q);
+        if ($q === '') {
+            return $this->db->fetchAll(
+                'SELECT c.*, p.name AS parent_name, '
+                . '(SELECT COUNT(*) FROM categories ch WHERE ch.parent_id = c.id) AS child_count, '
+                . '(SELECT COUNT(*) FROM articles a WHERE a.category_id = c.id) AS article_count '
+                . 'FROM categories c LEFT JOIN categories p ON p.id = c.parent_id '
+                . 'ORDER BY c.name COLLATE NOCASE LIMIT ? OFFSET ?',
+                [$limit, $offset]
+            );
+        }
+        $like = '%' . $q . '%';
+        return $this->db->fetchAll(
+            'SELECT c.*, p.name AS parent_name, '
+            . '(SELECT COUNT(*) FROM categories ch WHERE ch.parent_id = c.id) AS child_count, '
+            . '(SELECT COUNT(*) FROM articles a WHERE a.category_id = c.id) AS article_count '
+            . 'FROM categories c LEFT JOIN categories p ON p.id = c.parent_id '
+            . 'WHERE c.name LIKE ? OR c.slug LIKE ? '
+            . 'ORDER BY c.name COLLATE NOCASE LIMIT ? OFFSET ?',
+            [$like, $like, $limit, $offset]
+        );
+    }
+
+    public function count(?string $q = null): int
+    {
+        $q = trim((string) $q);
+        if ($q === '') {
+            return (int) ($this->db->fetchOne('SELECT COUNT(*) AS c FROM categories')['c'] ?? 0);
+        }
+        $like = '%' . $q . '%';
+        return (int) ($this->db->fetchOne(
+            'SELECT COUNT(*) AS c FROM categories WHERE name LIKE ? OR slug LIKE ?',
+            [$like, $like]
+        )['c'] ?? 0);
+    }
+
+    /** @return list<array<string, mixed>> */
+    public function search(string $q, int $limit = 5): array
+    {
+        $q = trim($q);
+        if ($q === '') {
+            return [];
+        }
+        $like = '%' . $q . '%';
+        return $this->db->fetchAll(
+            'SELECT * FROM categories WHERE name LIKE ? OR slug LIKE ? ORDER BY name COLLATE NOCASE LIMIT ?',
+            [$like, $like, $limit]
+        );
+    }
+
     public function hasChildren(int $id): bool
     {
         return $this->db->fetchOne('SELECT id FROM categories WHERE parent_id = ? LIMIT 1', [$id]) !== null;

@@ -86,11 +86,27 @@ rebuilding the image; `storage/` and `lang/` persist across restarts.
 
 ## Features
 
-- **Admin**: `/admin/login`, dashboard, category tree CRUD (unlimited nesting,
-  closure-table breadcrumbs, cycle and delete guards), article CRUD with Trix,
-  translation editor, theme switcher (`default`, `light`, `dark`, `sepia`,
-  `ocean`, `forest`), CAPTCHA settings, database switch, password change.
-- **Public SPA**: `/`, `/category/{slug}`, `/article/{slug}`; Mujs.js sends
+- **Public editorial design (oat.ink)**: top utility bar with dynamic language
+  dropdown, editorial header with brand/logo and search, recursive pure-CSS
+  `<details>` category submenus (unlimited depth), hero featured article +
+  featured-posts sidebar, card grid, oat.ink pagination (`menu.buttons`),
+  breadcrumbs, alert/card/form components and footer with Admin link.
+- **Content**: articles (Trix WYSIWYG, optional main-menu placement, publish
+  datetime formatted by the per-language `date_style` pattern, e.g.
+  `HH-mm-ss le JJ-MM-YYYY`), static pages (no datetime, optional main-menu
+  placement), unlimited category nesting with closure-table breadcrumbs, and
+  public downloads with file uploads stored outside the web root (streamed with
+  `Content-Disposition: attachment`). Dynamic `/sitemap` page plus `/sitemap.xml`.
+- **Admin**: `/admin/login` (optional hCaptcha/CAPTCHA challenge controlled from
+  Settings), dashboard, CSS-tab navigation (`role="tablist"`/`role="tab"`),
+  category/article/page/download CRUD with search + oat pagination, translation
+  editor with dynamic language dropdown, theme switcher (`default`, `light`,
+  `dark`, `sepia`, `ocean`, `forest`) with instant preview (saved only on
+  submit), editable header/footer HTML and logo image, sitemap/downloads menu
+  toggles, items-per-page setting, CAPTCHA/provider/login settings, database
+  switch, and the change-password fieldset inside Settings.
+- **Public SPA**: `/`, `/category/{slug}`, `/article/{slug}`, `/page/{slug}`,
+  `/search`, `/sitemap`, `/downloads`; Mujs.js sends
   `X-Requested-With: XMLHttpRequest`, and the server returns `<title>` plus the
   `#app` fragment for those requests and the full shell otherwise. Failed
   fragment requests keep Mujs.js' native error fallback enabled.
@@ -103,15 +119,20 @@ rebuilding the image; `storage/` and `lang/` persist across restarts.
   editable from the admin panel, served through APCu (60 s TTL, invalidated on
   save), with `?lang=<code>` locale selection, a French default (or the first
   detected locale), fallback across detected locales then the key, and language
-  switchers generated from the detected list (`language_name` in each file
+  dropdowns generated from the detected list (`language_name` in each file
   supplies its label).
+- **Schema upgrades**: `Database::connect()` idempotently adds the Task-2
+  `pages`/`downloads` tables, article `in_menu`/`published_at` columns and new
+  default settings to existing SQLite/MariaDB databases; fresh installs still
+  use `config/schema*.sql` and `config/init*.sql`.
 - **Security**: authenticated admin routes, CSRF tokens on admin mutations,
   session ID regeneration, idle (30 min) and absolute (8 h) expiration,
   `password_hash(PASSWORD_DEFAULT)`, login throttling (5 failures / 15 min lock),
   HTML escaping, full rich-text allow-list on save and render, write-only
-  secrets, owner-only (`0600`/`0700`) storage files, production-safe errors.
-  `APP_ENV` is a closed set (`production`, `development`, `test`); unset or
-  unrecognised values behave as production.
+  secrets, owner-only (`0600`/`0700`) storage files, upload validation and
+  random stored filenames, production-safe errors. `APP_ENV` is a closed set
+  (`production`, `development`, `test`); unset or unrecognised values behave as
+  production.
 
 ## Tests
 
@@ -120,11 +141,14 @@ php tests/run.php
 ```
 
 The single command runs unit checks (repositories/closure table, slug, rich
-text, translations and cache façade/APCu, CAPTCHA, database config switching)
-and HTTP integration checks against a PHP built-in server with isolated
-temporary config/lang/storage copies, plus the worker-mode stub check and
+text, date formatting, translations and cache façade/APCu, CAPTCHA, database
+config switching) and HTTP integration checks against a PHP built-in server with
+isolated temporary config/lang/storage copies (including static pages, article
+menus/dates, downloads upload/stream/delete, search/pagination, editable
+header/footer/logo, login CAPTCHA, sitemap), plus the worker-mode stub check and
 static Docker/Caddyfile checks. No Docker daemon, live hCaptcha or MariaDB
-server is required.
+server is required. A Playwright browser walkthrough lives in the task scratch
+directory (not committed).
 
 ## Project layout
 
@@ -132,9 +156,10 @@ server is required.
 - `src/` — Slim app, controllers, repositories, services, sanitizer, captcha
 - `templates/` — public and admin PHP templates
 - `public/assets/` — vendored `mu.min.js`, `mu-setup.js`, `oat.min.css/.js`,
-  `trix.js/.css`, `app.css`
+  `trix.js/.css`, plus `app.css` (theme/layout) and `app.js` (live theme
+  preview, dynamic language dropdowns, minimal submenu handling)
 - `config/` — SQL schema/seed scripts (SQLite and MariaDB)
 - `lang/` — editable language files
-- `storage/` — runtime database/config/secrets (git-ignored, owner-only)
+- `storage/` — runtime database/config/secrets/uploads/downloads (git-ignored, owner-only)
 - `tests/run.php` — test suite
 - `Dockerfile`, `docker-compose.yml`, `Caddyfile` — FrankenPHP deployment

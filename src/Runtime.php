@@ -74,6 +74,21 @@ class Runtime
         return new CommentRepository($this->db());
     }
 
+    public function pages(): PageRepository
+    {
+        return new PageRepository($this->db());
+    }
+
+    public function downloads(): DownloadRepository
+    {
+        return new DownloadRepository($this->db());
+    }
+
+    public function itemsPerPage(): int
+    {
+        return Settings::itemsPerPageValue($this->settings()->get('items_per_page', '6'));
+    }
+
     public function wantsPartial(\Psr\Http\Message\ServerRequestInterface $request): bool
     {
         return wantsPartialRequest(['HTTP_X_REQUESTED_WITH' => $request->getHeaderLine('X-Requested-With')]);

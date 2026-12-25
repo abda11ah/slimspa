@@ -56,6 +56,11 @@ class DataFile
         if (!is_file($this->path) || !is_readable($this->path)) {
             return [];
         }
+        if (function_exists('opcache_invalidate')) {
+            // Data files are rewritten at runtime (config/secrets/lang); never
+            // let a stale opcache entry mask the freshly written array.
+            @opcache_invalidate($this->path, true);
+        }
         try {
             $data = @include $this->path;
         } catch (\Throwable) {
@@ -91,6 +96,9 @@ class DataFile
         if (!@rename($tmp, $this->path)) {
             @unlink($tmp);
             throw new \RuntimeException('Cannot replace data file: ' . basename($this->path));
+        }
+        if (function_exists('opcache_invalidate')) {
+            @opcache_invalidate($this->path, true);
         }
         if (!@chmod($this->path, $this->fileMode) || ((fileperms($this->path) & 0777) !== $this->fileMode)) {
             throw new \RuntimeException('Data file permissions could not be verified: ' . basename($this->path));

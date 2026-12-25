@@ -10,7 +10,11 @@
 <script src="/assets/mu.min.js"></script>
 <script src="/assets/mu-setup.js"></script>
 </head>
-<body>
+<body class="site-body">
+<?php include __DIR__ . '/_header.php'; ?>
 <div id="app"><?= $content ?></div>
+<?php include __DIR__ . '/_footer.php'; ?>
+<script src="/assets/oat.min.js"></script>
+<script src="/assets/app.js"></script>
 </body>
 </html>

@@ -9,35 +9,70 @@
 <link rel="stylesheet" href="/assets/app.css">
 <?php if (!empty($trix)): ?><link rel="stylesheet" href="/assets/trix.css"><?php endif; ?>
 </head>
-<body>
-<header class="container site-header">
-  <h1><a href="/admin?lang=<?= $e($locale) ?>"><?= $e($t('admin_title')) ?></a></h1>
-  <?php if (!empty($admin)): ?>
-    <nav class="hstack" aria-label="Admin navigation">
-      <a href="/admin?lang=<?= $e($locale) ?>"><?= $e($t('dashboard')) ?></a>
-      <a href="/admin/categories?lang=<?= $e($locale) ?>"><?= $e($t('manage_categories')) ?></a>
-      <a href="/admin/articles?lang=<?= $e($locale) ?>"><?= $e($t('manage_articles')) ?></a>
-      <a href="/admin/translations?lang=<?= $e($locale) ?>"><?= $e($t('manage_translations')) ?></a>
-      <a href="/admin/settings?lang=<?= $e($locale) ?>"><?= $e($t('settings')) ?></a>
-      <a href="/admin/password?lang=<?= $e($locale) ?>"><?= $e($t('change_password')) ?></a>
-      <a href="/?lang=<?= $e($locale) ?>" target="_blank"><?= $e($t('view_site')) ?></a>
-      <?php $switchPath = $currentPath ?? '/admin'; ?>
-      <?php foreach (($locales ?? []) as $code): ?>
-        <a href="<?= $e($switchPath . '?lang=' . rawurlencode($code)) ?>"<?= $code === $locale ? ' aria-current="true"' : '' ?>><?= $e(($localeLabel ?? static fn (string $c): string => strtoupper($c))($code)) ?></a>
-      <?php endforeach; ?>
-      <form method="post" action="/admin/logout?lang=<?= $e($locale) ?>" style="display:inline">
-        <input type="hidden" name="_csrf" value="<?= $e($csrf) ?>">
-        <button type="submit" class="small outline"><?= $e($t('logout')) ?></button>
-      </form>
-    </nav>
-  <?php endif; ?>
+<body class="admin-body">
+<header class="admin-header">
+  <div class="container">
+    <div class="hstack justify-between admin-topline">
+      <h1><a class="unstyled" href="/admin?lang=<?= $e($locale) ?>"><?= $e($t('admin_title')) ?></a></h1>
+      <?php if (!empty($admin)): ?>
+        <div class="hstack admin-tools">
+          <label class="unstyled">
+            <span class="visually-hidden"><?= $e($t('language')) ?></span>
+            <select id="language-select" data-language-switch aria-label="<?= $e($t('select_language')) ?>">
+              <?php $switchPath = $currentPath ?? '/admin'; ?>
+              <?php foreach (($locales ?? []) as $code): ?>
+                <option value="<?= $e($switchPath . '?lang=' . rawurlencode($code)) ?>"<?= $code === $locale ? ' selected' : '' ?>><?= $e(($localeLabel ?? static fn (string $c): string => strtoupper($c))($code)) ?></option>
+              <?php endforeach; ?>
+            </select>
+          </label>
+          <form method="post" action="/admin/logout?lang=<?= $e($locale) ?>" class="hstack">
+            <input type="hidden" name="_csrf" value="<?= $e($csrf) ?>">
+            <button type="submit" class="small outline"><?= $e($t('logout')) ?></button>
+          </form>
+        </div>
+      <?php endif; ?>
+    </div>
+    <?php if (!empty($admin)): ?>
+      <?php
+        $path = $currentPath ?? '/admin';
+        $tabs = [
+            ['/admin', 'dashboard', true],
+            ['/admin/categories', 'manage_categories', false],
+            ['/admin/articles', 'manage_articles', false],
+            ['/admin/pages', 'manage_pages', false],
+            ['/admin/downloads', 'manage_downloads', false],
+            ['/admin/translations', 'manage_translations', false],
+            ['/admin/settings', 'settings', false],
+        ];
+        $isActive = static function (string $href) use ($path): bool {
+            if ($href === '/admin') {
+                return $path === '/admin';
+            }
+            if ($href === '/admin/settings' && $path === '/admin/password') {
+                return true;
+            }
+            return $path === $href || str_starts_with($path, $href . '/');
+        };
+      ?>
+      <nav class="admin-tabs" aria-label="Admin navigation">
+        <div role="tablist">
+          <?php foreach ($tabs as [$href, $labelKey, $exact]): ?>
+            <a role="tab" aria-selected="<?= $isActive($href) ? 'true' : 'false' ?>" href="<?= $e($href) ?>?lang=<?= $e($locale) ?>"><?= $e($t($labelKey)) ?></a>
+          <?php endforeach; ?>
+          <a role="tab" aria-selected="false" href="/?lang=<?= $e($locale) ?>" target="_blank"><?= $e($t('view_site')) ?></a>
+        </div>
+      </nav>
+    <?php endif; ?>
+  </div>
 </header>
-<main class="container">
+<main class="container admin-main">
   <?php foreach (($flash ?? []) as $type => $message): ?>
     <p role="alert" data-variant="<?= $e($type === 'error' ? 'danger' : 'success') ?>"><?= $e($message) ?></p>
   <?php endforeach; ?>
   <?= $content ?>
 </main>
+<script src="/assets/oat.min.js"></script>
+<script src="/assets/app.js"></script>
 <?php if (!empty($trix)): ?><script src="/assets/trix.js"></script><?php endif; ?>
 </body>
 </html>

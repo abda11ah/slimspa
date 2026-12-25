@@ -225,6 +225,36 @@ class Client
     {
         return $this->req('POST', $path, $data, $headers);
     }
+
+    /** @param array<string, mixed> $fields @param array<string, string> $files */
+    public function postMultipart(string $path, array $fields, array $files): array
+    {
+        $ch = curl_init($this->base . $path);
+        $post = $fields;
+        foreach ($files as $name => $filePath) {
+            $post[$name] = new CURLFile($filePath);
+        }
+        curl_setopt_array($ch, [
+            CURLOPT_CUSTOMREQUEST => 'POST',
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_HEADER => true,
+            CURLOPT_FOLLOWLOCATION => false,
+            CURLOPT_COOKIEJAR => $this->cookieFile,
+            CURLOPT_COOKIEFILE => $this->cookieFile,
+            CURLOPT_TIMEOUT => 20,
+            CURLOPT_POSTFIELDS => $post,
+        ]);
+        $raw = curl_exec($ch);
+        if ($raw === false) {
+            throw new RuntimeException('curl multipart POST ' . $path . ' failed: ' . curl_error($ch));
+        }
+        $hsize = (int) curl_getinfo($ch, CURLINFO_HEADER_SIZE);
+        $status = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+        $head = substr((string) $raw, 0, $hsize);
+        $body = substr((string) $raw, $hsize);
+        $this->lastHead = $head;
+        return [$status, $head, $body];
+    }
 }
 
 function csrfFrom(string $html): string
@@ -725,7 +755,7 @@ test('public pages and shell/fragment contract', static function () use ($client
 });
 
 test('static assets and blocked private paths', static function () use ($client, $state): void {
-    foreach (['/assets/oat.min.css', '/assets/oat.min.js', '/assets/mu.min.js', '/assets/mu-setup.js', '/assets/app.css', '/assets/trix.js', '/assets/trix.css'] as $asset) {
+    foreach (['/assets/oat.min.css', '/assets/oat.min.js', '/assets/mu.min.js', '/assets/mu-setup.js', '/assets/app.css', '/assets/app.js', '/assets/trix.js', '/assets/trix.css'] as $asset) {
         [$s, $h, $b] = $client->get($asset);
         eq($s, 200, "asset $asset served");
         ok(strlen($b) > 0, "asset $asset non-empty");
@@ -1157,6 +1187,212 @@ test('database settings switch to MariaDB evidence, recovery and secret handling
     contains($b, 'Derniers articles', 'site works after SQLite restore');
 });
 
+test('date style formatter handles locale patterns', static function (): void {
+    eq(\BlogCms\DateFormatter::format('2026-12-25 14:30:05', 'HH-mm-ss le JJ-MM-YYYY', 'fr'), '14-30-05 le 25-12-2026', 'French date_style tokens');
+    eq(\BlogCms\DateFormatter::format('2026-01-05 09:04:03', 'MM/DD/YYYY HH:mm', 'en'), '01/05/2026 09:04', 'English date_style tokens');
+    eq(\BlogCms\DateFormatter::format('', 'HH:mm', 'en'), '', 'empty datetime formats to empty');
+});
+
+test('static pages, articles in menu, date_style, search and pagination', static function () use ($primary, $state, $pdo): void {
+    /** @var Client $admin */
+    $admin = $GLOBALS['adminClient'];
+    /** @var string $csrf */
+    $csrf = $GLOBALS['csrf'];
+    $anon = new Client($primary['base'], $state['tmp'], 'features');
+
+    // Static page CRUD, no datetime, sanitised, main-menu link.
+    [$s, $h, $b] = $admin->get('/admin/pages/new?lang=fr');
+    eq($s, 200, 'admin page form loads');
+    contains($b, 'trix-editor', 'page form uses Trix');
+    [$s, $h, $b] = $admin->post('/admin/pages', [
+        '_csrf' => $csrf, 'title' => 'Contact Test', 'slug' => 'contact-test',
+        'body' => '<p>Hello <script>alert(1)</script></p>', 'in_menu' => '1',
+    ]);
+    eq($s, 303, 'page create redirects');
+    [$s, $h, $b] = $anon->get('/page/contact-test?lang=fr');
+    eq($s, 200, 'public static page 200');
+    contains($b, 'Contact Test', 'page title rendered');
+    contains($b, 'Hello', 'page body rendered');
+    notContains($b, '<script>alert(1)</script>', 'page rich text sanitised');
+    contains($b, 'href="/page/contact-test?lang=fr"', 'static page linked in main menu');
+    notContains($b, 'published_at', 'static page has no datetime field');
+    [$s, $h, $b] = $anon->get('/page/missing-page?lang=fr');
+    eq($s, 404, 'missing page 404');
+
+    // Article with published datetime + in_menu checkbox
+    [$s, $h, $b] = $admin->get('/admin/articles/new?lang=fr');
+    contains($b, 'id="published_at"', 'article form has publish datetime');
+    contains($b, 'name="in_menu"', 'article form has main-menu option');
+    [$s, $h, $b] = $admin->post('/admin/articles', [
+        '_csrf' => $csrf, 'title' => 'Date Styled Article', 'slug' => 'date-styled-article',
+        'category_id' => '1', 'body' => '<p>Date body</p>', 'in_menu' => '1', 'published_at' => '2026-12-25T14:30:05',
+    ]);
+    eq($s, 303, 'article create with date/menu redirects');
+    $articleId = (int) $pdo->query("SELECT id FROM articles WHERE slug = 'date-styled-article'")->fetchColumn();
+    ok($articleId > 0, 'date styled article row created');
+    [$s, $h, $b] = $anon->get('/article/date-styled-article?lang=fr');
+    eq($s, 200, 'article with datetime renders');
+    contains($b, '14-30-05 le 25-12-2026', 'article datetime formatted with fr date_style');
+    contains($b, 'href="/article/date-styled-article?lang=fr"', 'article in main menu');
+    [$s, $h, $b] = $anon->get('/article/date-styled-article?lang=en');
+    contains($b, '14:30:05 on 12/25/2026', 'article datetime formatted with en date_style');
+
+    // Front-side search and pagination with items_per_page setting.
+    [$s, $h, $b] = $admin->post('/admin/settings?lang=fr', [
+        '_csrf' => $csrf, 'theme' => 'default', 'captcha_provider' => 'test', 'captcha_site_key' => '',
+        'captcha_secret' => '', 'db_driver' => 'sqlite', 'items_per_page' => '1',
+    ]);
+    eq($s, 303, 'save items_per_page=1 redirects');
+    [$s, $h, $b] = $anon->get('/?lang=fr');
+    contains($b, '/?lang=fr&amp;page=2', 'home pagination link for second page');
+    contains($b, '<menu class="buttons">', 'oat pagination component rendered');
+    [$s, $h, $b] = $anon->get('/?lang=fr&page=2');
+    eq($s, 200, 'home page 2 renders');
+    [$s, $h, $b] = $anon->get('/search?lang=fr&q=Date+Styled');
+    eq($s, 200, 'public search renders');
+    contains($b, 'Date Styled Article', 'public search finds article');
+    [$s, $h, $b] = $anon->get('/search?lang=fr&q=Contact');
+    contains($b, 'Contact Test', 'public search finds page');
+    [$s, $h, $b] = $admin->get('/admin/articles?lang=fr&q=Date');
+    eq($s, 200, 'admin article search renders');
+    contains($b, 'Date Styled Article', 'admin article search finds article');
+    [$s, $h, $b] = $admin->get('/admin/categories?lang=fr&q=Tech');
+    contains($b, 'Technologie', 'admin category search finds category');
+    [$s, $h, $b] = $admin->get('/admin/pages?lang=fr&q=Contact');
+    contains($b, 'Contact Test', 'admin page search finds page');
+    [$s, $h, $b] = $admin->get('/admin/pages?lang=fr');
+    contains($b, '<menu class="buttons">', 'admin list has pagination');
+    [$s, $h, $b] = $admin->post('/admin/settings?lang=fr', [
+        '_csrf' => $csrf, 'theme' => 'default', 'captcha_provider' => 'test', 'captcha_site_key' => '',
+        'captcha_secret' => '', 'db_driver' => 'sqlite', 'items_per_page' => '6',
+    ]);
+    eq($s, 303, 'restore items_per_page=6 redirects');
+});
+
+test('downloads publish with upload, search, sitemap and protected storage', static function () use ($root, $primary, $state, $pdo): void {
+    /** @var Client $admin */
+    $admin = $GLOBALS['adminClient'];
+    /** @var string $csrf */
+    $csrf = $GLOBALS['csrf'];
+    $anon = new Client($primary['base'], $state['tmp'], 'downloads');
+    $file = $state['tmp'] . '/sample-download.txt';
+    file_put_contents($file, "hello download\n");
+
+    [$s, $h, $b] = $admin->postMultipart('/admin/downloads?lang=fr', [
+        '_csrf' => $csrf, 'title' => 'Guide PDF', 'description' => 'A public download',
+    ], ['file' => $file]);
+    eq($s, 303, 'download create upload redirects');
+    $row = $pdo->query("SELECT * FROM downloads WHERE title = 'Guide PDF'")->fetch();
+    ok(is_array($row) && (int) ($row['id'] ?? 0) > 0, 'download row inserted');
+    $downloadId = (int) $row['id'];
+    $stored = $state['tmp'] . '/storage/downloads/' . $row['filename'];
+    ok(is_file($stored), 'download stored outside public root');
+    eq(fileperms($stored) & 0777, 0640, 'stored download permissions 0640');
+
+    [$s, $h, $b] = $anon->get('/downloads?lang=fr');
+    eq($s, 200, 'public downloads page 200');
+    contains($b, 'Guide PDF', 'download listed publicly');
+    contains($b, '/downloads/' . $downloadId . '/file', 'download link present');
+    [$s, $h, $b] = $anon->get('/downloads/' . $downloadId . '/file');
+    eq($s, 200, 'download stream 200');
+    eq($b, "hello download\n", 'download stream body matches upload');
+    contains($h, 'Content-Disposition: attachment', 'download served as attachment');
+    contains(strtolower($h), 'content-type: text/plain', 'download mime detected');
+
+    [$s, $h, $b] = $admin->get('/admin/downloads?lang=fr&q=Guide');
+    contains($b, 'Guide PDF', 'admin download search finds item');
+    [$s, $h, $b] = $admin->post('/admin/downloads/' . $downloadId . '?lang=fr', [
+        '_csrf' => $csrf, 'title' => 'Guide PDF Updated', 'description' => 'Updated',
+    ]);
+    eq($s, 303, 'download metadata update redirects');
+    [$s, $h, $b] = $anon->get('/downloads?lang=fr');
+    contains($b, 'Guide PDF Updated', 'updated download title visible');
+    [$s, $h, $b] = $anon->get('/sitemap?lang=fr');
+    eq($s, 200, 'dynamic sitemap page 200');
+    contains($b, 'Plan du site', 'sitemap heading rendered');
+    contains($b, '/article/date-styled-article?lang=fr', 'sitemap lists articles');
+    contains($b, '/page/contact-test?lang=fr', 'sitemap lists pages');
+    [$s, $h, $b] = $anon->get('/sitemap.xml');
+    eq($s, 200, 'sitemap.xml 200');
+    contains($h, 'application/xml', 'sitemap.xml content type');
+    contains($b, '<urlset', 'sitemap.xml urlset present');
+
+    [$s, $h, $b] = $admin->post('/admin/downloads/' . $downloadId . '/delete?lang=fr', ['_csrf' => $csrf]);
+    eq($s, 303, 'download delete redirects');
+    clearstatcache(true, $stored);
+    ok(!is_file($stored), 'download file removed on delete — ' . $stored);
+    eq((int) $pdo->query('SELECT COUNT(*) FROM downloads WHERE id = ' . $downloadId)->fetchColumn(), 0, 'download row removed');
+});
+
+test('settings header/footer/logo/menu toggles and login CAPTCHA', static function () use ($primary, $state): void {
+    /** @var Client $admin */
+    $admin = $GLOBALS['adminClient'];
+    /** @var string $csrf */
+    $csrf = $GLOBALS['csrf'];
+    $anon = new Client($primary['base'], $state['tmp'], 'settings2');
+    $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=');
+    $logoFile = $state['tmp'] . '/logo.png';
+    file_put_contents($logoFile, $png);
+
+    [$s, $h, $b] = $admin->get('/admin/settings?lang=fr');
+    eq($s, 200, 'settings page loads');
+    contains($b, '<nav class="admin-tabs"', 'admin menu rendered as tabs');
+    contains($b, 'role="tablist"', 'oat tablist used for admin menu');
+    contains($b, 'id="language-select"', 'admin language selector is a dropdown');
+    contains($b, 'id="password"', 'password fieldset present inside settings');
+    notContains($b, 'href="/admin/password', 'password is not a separate admin menu item');
+    [$s, $h, $b] = $admin->postMultipart('/admin/settings?lang=fr', [
+        '_csrf' => $csrf, 'theme' => 'sepia', 'captcha_provider' => 'test', 'captcha_site_key' => '',
+        'captcha_secret' => '', 'db_driver' => 'sqlite', 'items_per_page' => '6',
+        'header_html' => '<p>Custom Header</p><script>x()</script>',
+        'footer_html' => '<p>Custom Footer</p>',
+        'sitemap_in_menu' => '0', 'downloads_in_menu' => '0', 'login_captcha_enabled' => '1',
+    ], ['logo' => $logoFile]);
+    eq($s, 303, 'settings with uploads and toggles redirects');
+    [$s, $h, $b] = $anon->get('/?lang=fr');
+    contains($b, 'Custom Header', 'editable header rendered');
+    contains($b, 'Custom Footer', 'editable footer rendered');
+    notContains($b, '<script>x()</script>', 'editable header sanitised');
+    contains($b, '/site/logo', 'uploaded logo referenced');
+    notContains($b, '/sitemap?lang=fr', 'sitemap menu item hidden when disabled');
+    notContains($b, '/downloads?lang=fr', 'downloads menu item hidden when disabled');
+    contains($b, 'href="/admin/login?lang=fr"', 'footer admin link present');
+    contains($b, 'data-theme="sepia"', 'saved theme applied');
+    [$s, $h, $b] = $anon->get('/site/logo');
+    eq($s, 200, 'uploaded logo served');
+    contains($h, 'Content-Type: image/png', 'logo content type png');
+    ok($b === $png, 'logo bytes match uploaded image');
+
+    // hCaptcha/test CAPTCHA enabled on admin login page
+    $login = new Client($primary['base'], $state['tmp'], 'logincaptcha');
+    [$s, $h, $b] = $login->get('/admin/login?lang=fr');
+    eq($s, 200, 'login page loads with captcha enabled');
+    contains($b, 'name="h-captcha-response"', 'login CAPTCHA field rendered when enabled');
+    $loginCsrf = csrfFrom($b);
+    [$s, $h, $b] = $login->post('/admin/login?lang=fr', [
+        '_csrf' => $loginCsrf, 'username' => 'admin', 'password' => 'admin123',
+    ]);
+    eq($s, 422, 'login rejected without CAPTCHA token when enabled');
+    [$s, $h, $b] = $login->post('/admin/login?lang=fr', [
+        '_csrf' => $loginCsrf, 'username' => 'admin', 'password' => 'admin123', 'h-captcha-response' => 'test-pass',
+    ]);
+    eq($s, 303, 'login succeeds with valid CAPTCHA token');
+
+    // Restore defaults and remove logo
+    [$s, $h, $b] = $admin->post('/admin/settings?lang=fr', [
+        '_csrf' => $csrf, 'theme' => 'default', 'captcha_provider' => 'test', 'captcha_site_key' => '',
+        'captcha_secret' => '', 'db_driver' => 'sqlite', 'items_per_page' => '6',
+        'header_html' => '', 'footer_html' => '', 'sitemap_in_menu' => '1', 'downloads_in_menu' => '1',
+        'login_captcha_enabled' => '0', 'remove_logo' => '1',
+    ]);
+    eq($s, 303, 'restore settings redirects');
+    [$s, $h, $b] = $anon->get('/?lang=fr');
+    contains($b, '/sitemap?lang=fr', 'sitemap menu item shown when enabled');
+    contains($b, '/downloads?lang=fr', 'downloads menu item shown when enabled');
+    [$s, $h, $b] = $login->get('/admin/login?lang=fr');
+    notContains($b, 'name="h-captcha-response"', 'login CAPTCHA field hidden when disabled');
+});
+
 test('password change requires current password and works', static function () use ($primary, $state, $pdo): void {
     /** @var Client $admin */
     $admin = $GLOBALS['adminClient'];
@@ -1406,7 +1642,7 @@ test('static packaging, schema portability and docs checks', static function () 
     ok(stripos($mariadbSchema, 'PRAGMA') === false, 'MariaDB schema has no SQLite PRAGMA');
     contains($mariadbSchema, 'AUTO_INCREMENT', 'MariaDB schema uses AUTO_INCREMENT');
     $sqliteSchema = (string) file_get_contents($root . '/config/schema.sql');
-    foreach (['users', 'settings', 'categories', 'category_closure', 'articles', 'comments', 'login_attempts', 'sessions'] as $table) {
+    foreach (['users', 'settings', 'categories', 'category_closure', 'articles', 'pages', 'downloads', 'comments', 'login_attempts', 'sessions'] as $table) {
         contains($sqliteSchema, 'CREATE TABLE ' . $table, "SQLite schema has table $table");
     }
     $readme = (string) file_get_contents($root . '/README.md');

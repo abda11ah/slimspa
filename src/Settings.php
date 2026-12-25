@@ -10,7 +10,28 @@ class Settings
         'theme' => 'default',
         'captcha_provider' => '',
         'captcha_site_key' => '',
+        'login_captcha_enabled' => '0',
+        'header_html' => '',
+        'footer_html' => '',
+        'logo_filename' => '',
+        'sitemap_in_menu' => '1',
+        'downloads_in_menu' => '1',
+        'items_per_page' => '6',
     ];
+
+    public static function itemsPerPageValue(string $value): int
+    {
+        $n = (int) $value;
+        if ($n < 1) {
+            return 6;
+        }
+        return min($n, 100);
+    }
+
+    public static function bool(string $value): bool
+    {
+        return in_array(strtolower(trim($value)), ['1', 'true', 'yes', 'on'], true);
+    }
 
     public function __construct(private readonly Database $db)
     {

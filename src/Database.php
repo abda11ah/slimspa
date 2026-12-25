@@ -91,6 +91,7 @@ class Database
                         . "config/init.mariadb.sql, or edit the database configuration file ($configFile) to return to SQLite."
                     );
                 }
+                self::migrate($pdo, 'mariadb');
                 return new self($pdo);
             }
 
@@ -116,6 +117,7 @@ class Database
                     . "to $path (see README.md) or edit the database configuration file ($configFile)."
                 );
             }
+            self::migrate($pdo, 'sqlite');
             return new self($pdo);
         } catch (DatabaseException $e) {
             throw $e;
@@ -127,6 +129,90 @@ class Database
             throw new DatabaseException(
                 "Cannot connect to the database ($safe). Check the database configuration file ($configFile) "
                 . "or switch back to SQLite there."
+            );
+        }
+    }
+
+    /**
+     * Idempotently add tables/columns/settings introduced after the original
+     * schema so existing Task-1 databases keep working without a re-init.
+     */
+    private static function migrate(PDO $pdo, string $driver): void
+    {
+        try {
+            if ($driver === 'sqlite') {
+                $cols = array_map(
+                    static fn (array $r): string => (string) ($r['name'] ?? ''),
+                    $pdo->query('PRAGMA table_info(articles)')->fetchAll(PDO::FETCH_ASSOC)
+                );
+                if (!in_array('in_menu', $cols, true)) {
+                    $pdo->exec('ALTER TABLE articles ADD COLUMN in_menu INTEGER NOT NULL DEFAULT 0');
+                }
+                if (!in_array('published_at', $cols, true)) {
+                    $pdo->exec('ALTER TABLE articles ADD COLUMN published_at TEXT NULL');
+                }
+                $pdo->exec('CREATE TABLE IF NOT EXISTS pages (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    title TEXT NOT NULL,
+                    slug TEXT NOT NULL UNIQUE,
+                    body_html TEXT NOT NULL DEFAULT \'\',
+                    in_menu INTEGER NOT NULL DEFAULT 1,
+                    created_at TEXT NOT NULL DEFAULT (datetime(\'now\')),
+                    updated_at TEXT NOT NULL DEFAULT (datetime(\'now\'))
+                )');
+                $pdo->exec('CREATE TABLE IF NOT EXISTS downloads (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    title TEXT NOT NULL,
+                    description TEXT NOT NULL DEFAULT \'\',
+                    filename TEXT NOT NULL,
+                    original_name TEXT NOT NULL,
+                    mime TEXT NOT NULL DEFAULT \'application/octet-stream\',
+                    size INTEGER NOT NULL DEFAULT 0,
+                    created_at TEXT NOT NULL DEFAULT (datetime(\'now\'))
+                )');
+                $stmt = $pdo->prepare('INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)');
+                foreach (Settings::DEFAULTS as $key => $value) {
+                    $stmt->execute([$key, $value]);
+                }
+                return;
+            }
+            $cols = array_map(
+                static fn (array $r): string => (string) ($r['Field'] ?? ''),
+                $pdo->query('SHOW COLUMNS FROM articles')->fetchAll(PDO::FETCH_ASSOC)
+            );
+            if (!in_array('in_menu', $cols, true)) {
+                $pdo->exec('ALTER TABLE articles ADD COLUMN in_menu TINYINT(1) NOT NULL DEFAULT 0');
+            }
+            if (!in_array('published_at', $cols, true)) {
+                $pdo->exec('ALTER TABLE articles ADD COLUMN published_at DATETIME NULL');
+            }
+            $pdo->exec('CREATE TABLE IF NOT EXISTS pages (
+                id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+                title VARCHAR(255) NOT NULL,
+                slug VARCHAR(190) NOT NULL UNIQUE,
+                body_html MEDIUMTEXT NOT NULL,
+                in_menu TINYINT(1) NOT NULL DEFAULT 1,
+                created_at DATETIME NOT NULL,
+                updated_at DATETIME NOT NULL
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+            $pdo->exec('CREATE TABLE IF NOT EXISTS downloads (
+                id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+                title VARCHAR(255) NOT NULL,
+                description TEXT NOT NULL,
+                filename VARCHAR(255) NOT NULL,
+                original_name VARCHAR(255) NOT NULL,
+                mime VARCHAR(190) NOT NULL DEFAULT \'application/octet-stream\',
+                size BIGINT NOT NULL DEFAULT 0,
+                created_at DATETIME NOT NULL
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+            $stmt = $pdo->prepare('INSERT IGNORE INTO settings (`key`, `value`) VALUES (?, ?)');
+            foreach (Settings::DEFAULTS as $key => $value) {
+                $stmt->execute([$key, $value]);
+            }
+        } catch (PDOException $e) {
+            throw new DatabaseException(
+                'The database schema could not be upgraded automatically: ' . $e->getMessage()
+                . '. Re-initialise with config/schema.sql and config/init.sql if needed.'
             );
         }
     }

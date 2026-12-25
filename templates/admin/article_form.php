@@ -22,10 +22,20 @@
     </select>
   </div>
   <div data-field>
+    <label for="published_at"><?= $e($t('published_at')) ?></label>
+    <input id="published_at" name="published_at" type="datetime-local" step="1" value="<?= $e($old['published_at'] ?? '') ?>">
+  </div>
+  <input type="hidden" name="in_menu" value="0">
+  <div data-field>
+    <label><input type="checkbox" name="in_menu" value="1" <?= !empty($old['in_menu']) ? 'checked' : '' ?>> <?= $e($t('in_menu')) ?></label>
+  </div>
+  <div data-field>
     <label for="body"><?= $e($t('body')) ?></label>
     <input id="body" type="hidden" name="body" value="<?= $e($old['body_html'] ?? '') ?>">
     <trix-editor input="body"></trix-editor>
   </div>
-  <button type="submit"><?= $e($t('save')) ?></button>
-  <a href="/admin/articles?lang=<?= $e($locale) ?>"><?= $e($t('cancel')) ?></a>
+  <div class="hstack">
+    <button type="submit"><?= $e($t('save')) ?></button>
+    <a class="button outline" href="/admin/articles?lang=<?= $e($locale) ?>"><?= $e($t('cancel')) ?></a>
+  </div>
 </form>

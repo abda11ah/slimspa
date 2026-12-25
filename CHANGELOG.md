@@ -7,3 +7,15 @@
 
 ### Changes
 Added backend/controllers/repositories/templates/assets, SQLite+MariaDB schema/init scripts, Docker/Caddy packaging, README, and tests/run.php with 335 passing assertions.
+
+## Task 2: redesign frontend and add new CMS features
+
+### Status: Complete (2026-12-25)
+### Impact: Applied the oat.ink editorial blog design and implemented the expanded AGENTS.md feature set with a passing PHP suite (455 assertions) and Browser skill Playwright E2E (75 assertions).
+
+### Changes
+- New public layout: topbar with dynamic language dropdown, header brand/logo/nav/search, recursive CSS category submenus, hero + featured posts + card grid, section headings, oat pagination/breadcrumbs, footer Admin link.
+- Static pages CRUD (no datetime), article `published_at`/`in_menu` with per-language `date_style` formatting, dynamic sitemap page + XML, public downloads with admin upload/stream/delete.
+- Admin CSS tabs, Settings fieldsets for header/footer/logo image, sitemap/downloads menu toggles, items-per-page, login CAPTCHA, password fieldset inside Settings; live theme preview on `<select id="theme">`; dynamic admin language dropdown.
+- Front/admin search + oat pagination; safe upload storage; automatic idempotent schema upgrade for existing databases; DataFile opcache invalidation.
+- SQLite/MariaDB schema/init updates, lang fr/en keys, README updates, tests/run.php extended.

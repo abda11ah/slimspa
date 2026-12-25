@@ -1,20 +1,28 @@
-<?php include __DIR__ . '/_header.php'; ?>
-<main class="container">
+<main class="container article-page">
   <nav class="breadcrumbs" aria-label="Breadcrumb">
-    <a href="/?lang=<?= $e($locale) ?>"><?= $e($t('breadcrumb_home')) ?></a>
-    <?php foreach ($breadcrumbs as $crumb): ?>
-      / <a href="/category/<?= $e($crumb['slug']) ?>?lang=<?= $e($locale) ?>"><?= $e($crumb['name']) ?></a>
-    <?php endforeach; ?>
+    <ol class="unstyled hstack">
+      <li><a class="unstyled" href="/?lang=<?= $e($locale) ?>"><?= $e($t('breadcrumb_home')) ?></a></li>
+      <?php foreach ($breadcrumbs as $crumb): ?>
+        <li aria-hidden="true">/</li>
+        <li><a class="unstyled" href="/category/<?= $e($crumb['slug']) ?>?lang=<?= $e($locale) ?>"><?= $e($crumb['name']) ?></a></li>
+      <?php endforeach; ?>
+    </ol>
   </nav>
-  <article>
-    <h2><?= $e($article['title']) ?></h2>
-    <div class="rich-text"><?= \BlogCms\RichText::sanitize((string) $article['body_html']) ?></div>
+  <article class="article-body">
+    <p class="post-meta">
+      <?php if (!empty($category['name'])): ?>
+        <span class="badge outline"><?= $e($category['name']) ?></span>
+      <?php endif; ?>
+      <time class="text-light" datetime="<?= $e($article['published_at'] ?? $article['created_at'] ?? '') ?>"><?= $e($formatDate($article['published_at'] ?? $article['created_at'] ?? '', $locale)) ?></time>
+    </p>
+    <h1><?= $e($article['title']) ?></h1>
+    <div class="card rich-text"><?= \BlogCms\RichText::sanitize((string) $article['body_html']) ?></div>
   </article>
 
-  <section id="comments">
+  <section id="comments" class="section-block">
     <h3><?= $e($t('comments')) ?></h3>
     <?php if (!$comments): ?>
-      <p><?= $e($t('no_comments')) ?></p>
+      <p class="text-light"><?= $e($t('no_comments')) ?></p>
     <?php else: ?>
       <?php foreach ($comments as $comment): ?>
         <div class="card comment">
@@ -25,7 +33,7 @@
     <?php endif; ?>
   </section>
 
-  <section>
+  <section class="section-block">
     <h3><?= $e($t('add_comment')) ?></h3>
     <?php if ($comment_error): ?>
       <p role="alert" data-variant="danger"><?= $e($comment_error) ?></p>
