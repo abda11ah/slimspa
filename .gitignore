@@ -1,0 +1,6 @@
+AGENTS.md
+.cwf*
+vendor*
+opencode.json
+composer.lock
+.opencode*
