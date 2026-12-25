@@ -17,12 +17,14 @@ Define test strategy and validation approach for Implement Blog CMS from AGENTS.
 - **Integration Tests**: HTTP checks against a PHP built-in server with isolated temp SQLite database, config/secrets/lang/storage dirs and session cookie clients covering public pages/fragments, assets/blocked paths, auth/session/CSRF, category/article/comment/translation/settings/password flows.
 - **System Tests**: Worker-mode stub invoking `index.php` for two requests with different locales; production-mode server tests (missing DB friendly error, test CAPTCHA provider rejected); idle/absolute session expiry and lockout/unlock servers with test overrides.
 - **Acceptance Tests**: Static packaging checks (Dockerfile/compose/Caddyfile/schema MariaDB keyword test/README commands) and AGENTS.md testing checklist mapping.
+- **Live Deployment Tests (Docker/Compose + Dockge)**: Build and run the project as a live Docker Compose stack managed through a local Dockge instance, with Composer dependencies deployed inside the image; verify worker-mode serving, persistence, reachability and admin/public flows.
+- **Live Browser E2E Tests (Browser skill)**: Drive the live deployed site through the Browser skill to verify the AGENTS.md checklist in a real browser: admin login/dashboard, nested category CRUD + breadcrumbs, Trix article CRUD, SPA partial navigation/history, theme switching, translations/APCu behaviour and comment CAPTCHA fail-closed/accept paths.
 
 ### Test Coverage Targets
-- **Overall Coverage**: every FR1–FR10 and NFR critical path exercised by `tests/run.php`.
-- **Critical Paths**: 100% — login/CSRF/CRUD/comments/captcha/theme/i18n/db switch/worker/error paths each have explicit assertions.
-- **Edge Cases**: duplicate/derived/empty slugs, cycle moves, delete guards, malformed rich text, missing/corrupt lang files, transport failure, unconfigured CAPTCHA, traversal/unknown APP_ENV, file permissions.
-- **Regression**: single deterministic suite runnable locally with `php tests/run.php` (no Docker/internet required).
+- **Overall Coverage**: every FR1–FR10 and NFR critical path exercised by `tests/run.php`, plus the live Docker/Dockge deployment and Browser skill checklist.
+- **Critical Paths**: 100% — login/CSRF/CRUD/comments/captcha/theme/i18n/db switch/worker/error paths each have explicit assertions locally and in the live browser checklist.
+- **Edge Cases**: duplicate/derived/empty slugs, cycle moves, delete guards, malformed rich text, missing/corrupt lang files, transport failure, unconfigured CAPTCHA, traversal/unknown APP_ENV, file permissions, container restart persistence, blocked private paths through the live container.
+- **Regression**: single deterministic local suite runnable with `php tests/run.php` (no Docker/internet required), plus live deployed stack smoke and browser E2E tests.
 
 ## Test Cases
 ### Functional Test Cases
@@ -36,27 +38,35 @@ Define test strategy and validation approach for Implement Blog CMS from AGENTS.
 - **TC-8**: Database scripts and switching (AC8) — Given SQLite schema/init and temp config, When applying scripts, Then usable DB/admin created; MariaDB config save writes owner-only config, next request selects MariaDB driver and yields actionable error naming config file, reverting to SQLite restores site; MariaDB scripts contain no SQLite-only keywords.
 - **TC-9**: FrankenPHP worker mode and file reachability (AC9) — Given index.php worker loop with stub function, When handling two differing-locale requests in one process, Then second response unaffected; Dockerfile/compose/Caddyfile static checks pass; blocked paths (config/src/templates/storage/lang/tests/bin/vendor/dotfiles/implementation-guide/AGENTS/CLAUDE/packaging) 404 while assets 200.
 - **TC-10**: Password/session/CSRF hardening (AC1/AC11) — Given login and admin POST, When CSRF token missing/wrong, Then 403 with no state change; cookie flags HttpOnly/SameSite=Lax/Secure(HTTPS); idle/absolute expiry redirect to login; lockout after 5 failures returns 429 then unlocks; production mode friendly error has no stack trace and rejects test CAPTCHA provider.
+- **TC-11**: Composer dependency deployment and live container startup (AC9) — Given the project directory and `Dockerfile`/`docker-compose.yml`/`Caddyfile`, When Docker builds the image (deploying Composer dependencies with `composer install --no-dev --optimize-autoloader` in the build stage) and Compose starts the service with a persistent `storage/`/`lang/` mount, Then the container is running/healthy, FrankenPHP worker handles requests, `/` and `/admin/login` return 200, `php bin/db-init.php sqlite` (or entrypoint init) seeds the database, assets return 200 and blocked private paths (`/config/schema.sql`, `/src/...`, `/storage/...`, `/bin/...`, `/vendor/...`, `.git/*`, `implementation-guide/...`) return 404 through the live port.
+- **TC-12**: Local Docker + Dockge stack registration (AC9) — Given Docker Engine and the Docker Compose plugin are installed locally and Dockge (https://github.com/louislam/dockge) is running locally, When the project directory is added to Dockge as a Compose stack using the project's `docker-compose.yml` and started from Dockge, Then Dockge lists the stack as running, the mapped host port serves the CMS, logs contain no fatal errors, and a container restart preserves data written to `storage/` and `lang/`.
+- **TC-13**: Live Browser E2E via Browser skill (AGENTS.md checklist) — Given the live deployed stack with Composer dependencies deployed, When using the Browser skill to navigate the real site, Then: `/admin/login` logs in with `admin`/`admin123` and dashboard is visible; create/edit/delete nested categories and verify public breadcrumbs; create/edit/delete a Trix article and verify it appears on the public category/article page; internal SPA navigation updates title/content via Mujs.js partial requests without a full reload and back/forward restores pages; admin theme switch persists to public pages; admin translation edit updates the live UI and detected language switchers (including an added `lang/de.php`) reflect the files; comment submission is rejected fail-closed when CAPTCHA is unconfigured in production, and (in a test-mode live instance with test provider) a `test-pass` comment is persisted and displayed; logout ends the session. The Browser skill records each step's result and evidence.
 
 ### Non-Functional Test Cases
 - **Performance Tests**: translation cache warm-hit avoids re-read (cache facade test); page response assertions under local server; no explicit benchmark required beyond NFR1 sanity.
 - **Security Tests**: hashed password, CSRF, session cookie flags, rich-text sanitisation negative cases, CAPTCHA failure modes, secrets write-only/0600, owner-only storage dir 0700, traversal override refusal, blocked paths 404, production error no trace.
 - **Usability Tests**: validation errors return 422 with preserved form values (title/name/slug/comment fields) and friendly localized messages.
-- **Reliability Tests**: category closure rollback on rejected cycle, article/comment cascade, SQLite missing/uninitialised actionable errors, MariaDB revert path, session/login-attempt retention code, worker request isolation.
+- **Reliability Tests**: category closure rollback on rejected cycle, article/comment cascade, SQLite missing/uninitialised actionable errors, MariaDB revert path, session/login-attempt retention code, worker request isolation, live container restart persistence, Dockge stack start/stop health.
 
 ## Test Environment
 ### Setup Requirements
-- PHP 8.2+ CLI with `pdo_sqlite`, `mbstring`, `dom`, `curl`, `apcu` (tests run with `-d apc.enable_cli=1` in server/subprocess), Composer-installed `slim/slim` + `slim/psr7`.
-- Isolated per-run temp dirs for SQLite DB, database config, secrets, lang copy and cookie jars; no external network, container runtime, live database server or live hCaptcha is required (hCaptcha transport failure points at a closed local port; test provider for pass path).
+- **Local unit/integration suite**: PHP 8.2+ CLI with `pdo_sqlite`, `mbstring`, `dom`, `curl`, `apcu` (tests run with `-d apc.enable_cli=1` in server/subprocess), Composer-installed `slim/slim` + `slim/psr7`.
+- **Isolated local fixtures**: per-run temp dirs for SQLite DB, database config, secrets, lang copy and cookie jars; no external network, container runtime, live database server or live hCaptcha is required for the local suite (hCaptcha transport failure points at a closed local port; test provider for pass path).
+- **Live deployment environment**: Docker Engine + Docker Compose plugin installed locally; Dockge cloned/run locally from https://github.com/louislam/dockge with a stack directory (`/opt/stacks` or configured path) and web UI reachable; project directory `/home/client/projects/slimspa` added as a Compose stack using its `docker-compose.yml`; Composer dependencies deployed inside the Docker build (`composer install --no-dev --optimize-autoloader`) and locally for direct commands; mapped host port (default 8080) reachable; Browser skill available for live browser E2E; live CAPTCHA tests use production fail-closed + optional test-mode instance (`APP_ENV=test`, test provider) without requiring live hCaptcha/internet.
 ### Automation
-- Single command: `php tests/run.php`; custom assertion runner prints per-failure lines and exits non-zero on any failure.
-- No CI configuration required for acceptance; suite is self-contained and deterministic.
+- Local suite command: `php tests/run.php`; custom assertion runner prints per-failure lines and exits non-zero on any failure.
+- Live deployment: Docker image build + `docker compose up -d` (and the same stack managed from Dockge), followed by HTTP smoke checks and Browser skill E2E checklist execution with recorded results/screenshots.
+- No CI configuration required for acceptance; both the local suite and live stack tests are scripted/documented and deterministic where the environment permits.
 
 ## Validation Criteria
-- [x] All test cases passing (`Passed: 335, Failed: 0`, exit 0).
+- [x] All local test cases passing (`php tests/run.php`, all assertions pass, exit 0; 367 assertions after dynamic-language tests).
 - [x] Coverage targets met (AC1–AC11 mapped to explicit assertions).
 - [x] Performance benchmarks achieved (cache path + local response checks; no separate benchmark required).
 - [x] Security validation completed (see TC-5/6/8/9/10 assertions).
 - [x] Regression tests passing (single run after implementation).
+- [ ] TC-11 live container built with Composer dependencies deployed and HTTP smoke checks pass.
+- [ ] TC-12 Docker + Dockge stack added/started and healthy with persistence across restart.
+- [ ] TC-13 Browser skill live E2E checklist pass with recorded evidence.
 
 ## Status
 **Status**: Finished
@@ -66,7 +76,7 @@ Define test strategy and validation approach for Implement Blog CMS from AGENTS.
 **See `.cwf/docs/workflow/phases.md#status-values` for valid status values**
 
 ## Actual Results
-Test plan executed in g-: `php tests/run.php` passed all 335 assertions (exit 0), covering AC1–AC11.
+Local test plan executed in g-: `php tests/run.php` passed all 367 assertions (exit 0), covering AC1–AC11 (including dynamic language autodetection tests). Live Docker/Dockge deployment and Browser skill E2E cases (TC-11–TC-13) are appended here for live execution and remain pending.
 
 ## Lessons Learned
 A custom PHP runner with isolated temp server state and static packaging checks matches the no-Docker/no-internet constraint.
