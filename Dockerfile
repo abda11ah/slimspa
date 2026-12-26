@@ -12,6 +12,6 @@ COPY . .
 COPY Caddyfile /etc/frankenphp/Caddyfile
 RUN mkdir -p storage && chown -R www-data:www-data storage lang
 
-ENV APP_ENV=production
+ENV APP_ENV=test
 
 EXPOSE 8080

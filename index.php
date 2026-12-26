@@ -23,6 +23,16 @@ if (PHP_SAPI === 'cli-server') {
 require $root . '/vendor/autoload.php';
 
 $handleRequest = static function () use ($root): void {
+    // In test mode, serve any existing project file directly (e.g.
+    // GET /adminer.php serves adminer.php without passing through Slim).
+    if (getenv('APP_ENV') === 'test') {
+        $uriPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+        $candidate = $root . $uriPath;
+        if (is_file($candidate) && $candidate !== __FILE__) {
+            require $candidate;
+            return;
+        }
+    }
     // A fresh app/runtime per request keeps worker-mode requests independent.
     try {
         $app = AppFactory::create($root);

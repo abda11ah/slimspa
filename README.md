@@ -60,7 +60,8 @@ docker compose up --build
 ```
 
 The image is based on `dunglas/frankenphp:alpine` with
-`APP_ENV=production`; the default host port is `8088` (override with
+`APP_ENV=test`; in test mode any existing project file such as
+`GET /adminer.php` is served directly from `index.php`. The default host port is `8088` (override with
 `WEB_PORT=8080 docker compose up --build`). The Caddyfile roots at `/app/public` (serving static
 assets directly) and configures the FrankenPHP worker at `/app/index.php` with
 `match *` so non-static requests run through `index.php` in worker mode.
