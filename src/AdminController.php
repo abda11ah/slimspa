@@ -137,6 +137,7 @@ class AdminController
         $vars['admin'] = $this->rt->auth()->user();
         $vars['flash'] = $this->takeFlash();
         $vars['settings'] = $settings->all();
+        $vars['mobile_menu_position'] = Settings::mobileMenuPosition($settings->get('mobile_menu_position'));
         $t = $this->rt->translations();
         $title = $t->get($titleKey, $locale);
         return $this->rt->htmlResponse($this->rt->view()->adminPage($template, $vars, $title, $trix), $status);
@@ -954,6 +955,13 @@ class AdminController
             }
             if (array_key_exists('items_per_page', $data)) {
                 $settings->set('items_per_page', (string) (int) $data['items_per_page']);
+            }
+            if (array_key_exists('mobile_menu_position', $data)) {
+                $position = strtolower(trim((string) $data['mobile_menu_position']));
+                if (!in_array($position, ['left', 'right'], true)) {
+                    throw new ValidationException($this->rt->translations()->get('invalid_mobile_menu_position', $locale));
+                }
+                $settings->set('mobile_menu_position', $position);
             }
             $oldLogo = basename(trim($settings->get('logo_filename', '')));
             if (Settings::bool((string) ($data['remove_logo'] ?? '0'))) {

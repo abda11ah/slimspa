@@ -150,4 +150,9 @@ return array (
   'trix_align_center' => 'Centrer',
   'trix_align_right' => 'Aligner à droite',
   'trix_align_justify' => 'Justifier',
+  'toggle_menu' => 'Afficher le menu',
+  'mobile_menu_position' => 'Position du menu en vue mobile',
+  'mobile_menu_left' => 'Glisser depuis la gauche',
+  'mobile_menu_right' => 'Glisser depuis la droite',
+  'invalid_mobile_menu_position' => 'Position du menu mobile invalide.',
 );

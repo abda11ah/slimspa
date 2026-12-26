@@ -82,9 +82,9 @@ html[data-theme="forest"] {
 .nav-list { gap: var(--space-4); }
 .site-nav a { color: var(--foreground); text-decoration: none; font-size: var(--text-7); }
 .site-nav a:hover { color: var(--primary); }
-.site-nav .nav-submenu { border: none; overflow: visible; position: relative; }
-.site-nav .nav-submenu + .nav-submenu { margin-top: 0; }
-.site-nav .nav-submenu > summary {
+.site-nav details { border: none; overflow: visible; position: relative; }
+.site-nav details + details { margin-top: 0; }
+.site-nav details > summary {
   padding: 0;
   font-weight: var(--font-normal);
   font-size: var(--text-7);
@@ -107,7 +107,7 @@ html[data-theme="forest"] {
 .site-nav .submenu-list li { margin: 0; }
 .site-nav .submenu-list a { display: block; padding: var(--space-2) var(--space-3); border-radius: var(--radius-small); }
 .site-nav .submenu-list a:hover { background-color: var(--accent); }
-.site-nav .submenu-list .nav-submenu > summary { padding: var(--space-2) var(--space-3); border-radius: var(--radius-small); }
+.site-nav .submenu-list details > summary { padding: var(--space-2) var(--space-3); border-radius: var(--radius-small); }
 .site-nav .submenu-list .submenu-list { inset-block-start: 0; inset-inline-start: 100%; }
 .site-header-extra { margin-top: var(--space-3); color: var(--muted-foreground); font-size: var(--text-7); }
 
@@ -238,3 +238,49 @@ trix-editor { min-height: 14rem; background: var(--background); color: var(--for
 .login-card { max-width: 26rem; margin-inline: auto; margin-top: var(--space-8); }
 .admin-logo-preview { max-height: 3.5rem; width: auto; }
 ot-upload button.ghost { padding: var(--space-4); }
+
+/* ---- oat.ink topnav + hamburger sidebar (desktop keeps the CSS menus) ---- */
+@media (min-width: 769px) {
+  [data-sidebar-layout].site-body,
+  [data-sidebar-layout].admin-body { display: block; height: auto; }
+  [data-sidebar-layout] > aside[data-sidebar],
+  [data-sidebar-layout] [data-sidebar-toggle] { display: none; }
+  header[data-topnav].site-header,
+  header[data-topnav].admin-header { position: static; padding: var(--space-4) 0; }
+}
+
+@media (max-width: 768px) {
+  [data-sidebar-layout] .site-header .site-nav,
+  [data-sidebar-layout] .site-header .header-search,
+  [data-sidebar-layout] .admin-header .admin-tabs,
+  [data-sidebar-layout] .admin-header .admin-tools { display: none; }
+  [data-sidebar-layout] .site-header .header-inner { justify-content: flex-start; gap: var(--space-2); }
+  [data-mobile-menu="right"] .site-header .header-inner { justify-content: space-between; }
+  [data-mobile-menu="right"] .site-header [data-sidebar-toggle],
+  [data-mobile-menu="right"] .admin-header [data-sidebar-toggle] { order: 2; }
+  [data-sidebar-layout] > aside[data-sidebar] {
+    display: none;
+    transform: none;
+    max-width: 100vw;
+    overflow-x: hidden;
+  }
+  [data-sidebar-layout][data-sidebar-open] > aside[data-sidebar] { display: flex; transform: none; }
+  [data-mobile-menu="right"] > aside[data-sidebar] {
+    justify-self: end;
+    border-inline-end: none;
+    border-inline-start: 1px solid var(--border);
+  }
+  [data-sidebar-layout] > aside[data-sidebar] nav .submenu-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    min-width: 0;
+    position: static;
+    border: none;
+    background: transparent;
+    box-shadow: none;
+  }
+  [data-sidebar-layout] > aside[data-sidebar] nav .submenu-list li { margin: 0; }
+  [data-sidebar-layout] > aside[data-sidebar] nav a[aria-current] { background-color: var(--accent); }
+  [data-sidebar-layout] > aside[data-sidebar] footer form input[type="search"] { width: 100%; margin-block-start: 0; }
+}

@@ -11,7 +11,8 @@ INSERT INTO settings (key, value) VALUES
 ('logo_filename', ''),
 ('sitemap_in_menu', '1'),
 ('downloads_in_menu', '1'),
-('items_per_page', '6');
+('items_per_page', '6'),
+('mobile_menu_position', 'right');
 
 INSERT INTO categories (id, parent_id, name, slug) VALUES
 (1, NULL, 'Actualités', 'actualites'),

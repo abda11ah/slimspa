@@ -74,13 +74,24 @@
   }
 
   // Submenus are pure HTML <details>; close siblings/outside clicks minimally.
+  // oat.ink owns the hamburger toggle (data-sidebar-toggle / data-sidebar-open);
+  // close the drawer on navigation so SPA renders don't leave it open.
+  function closeMobileSidebar() {
+    document.querySelectorAll('[data-sidebar-layout][data-sidebar-open]').forEach(function (layout) {
+      layout.removeAttribute('data-sidebar-open');
+    });
+  }
   document.addEventListener('click', function (event) {
-    document.querySelectorAll('.nav-submenu[open]').forEach(function (details) {
+    document.querySelectorAll('header[data-topnav] nav details[open], aside[data-sidebar] nav details[open]').forEach(function (details) {
       if (!details.contains(event.target)) {
         details.removeAttribute('open');
       }
     });
+    if (event.target && event.target.closest && event.target.closest('aside[data-sidebar] a[href]')) {
+      closeMobileSidebar();
+    }
   });
+  document.addEventListener('mu:after-render', closeMobileSidebar);
 
   // MuJS must not intercept admin pages, file downloads or XML/asset routes
   // (those are full-document/native navigations, not #app fragments). This also

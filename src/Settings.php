@@ -17,7 +17,14 @@ class Settings
         'sitemap_in_menu' => '1',
         'downloads_in_menu' => '1',
         'items_per_page' => '6',
+        'mobile_menu_position' => 'right',
     ];
+
+    public static function mobileMenuPosition(?string $value): string
+    {
+        $position = strtolower(trim((string) $value));
+        return in_array($position, ['left', 'right'], true) ? $position : 'right';
+    }
 
     public static function itemsPerPageValue(string $value): int
     {

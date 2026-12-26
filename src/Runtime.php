@@ -120,6 +120,7 @@ class Runtime
             'footer_html' => $settings->get('footer_html', ''),
             'sitemap_in_menu' => Settings::bool($settings->get('sitemap_in_menu', '1')),
             'downloads_in_menu' => Settings::bool($settings->get('downloads_in_menu', '1')),
+            'mobile_menu_position' => Settings::mobileMenuPosition($settings->get('mobile_menu_position')),
             'currentPath' => $request->getUri()->getPath(),
             'currentQuery' => $request->getQueryParams(),
         ];

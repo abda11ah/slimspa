@@ -61,6 +61,13 @@
     <div data-field>
       <label><input type="checkbox" role="switch" name="downloads_in_menu" value="1" <?= \Fulguleaf\Settings::bool((string) ($settings['downloads_in_menu'] ?? '1')) ? 'checked' : '' ?>> <?= $e($t('downloads_in_menu')) ?></label>
     </div>
+    <div data-field>
+      <label for="mobile_menu_position"><?= $e($t('mobile_menu_position')) ?></label>
+      <select id="mobile_menu_position" name="mobile_menu_position">
+        <option value="left" <?= ($settings['mobile_menu_position'] ?? 'right') === 'left' ? 'selected' : '' ?>><?= $e($t('mobile_menu_left')) ?></option>
+        <option value="right" <?= ($settings['mobile_menu_position'] ?? 'right') !== 'left' ? 'selected' : '' ?>><?= $e($t('mobile_menu_right')) ?></option>
+      </select>
+    </div>
   </fieldset>
 
   <fieldset>

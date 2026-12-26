@@ -104,8 +104,9 @@ rebuilding the image; `storage/` and `lang/` persist across restarts.
   editor with dynamic language dropdown, theme switcher (`default`, `light`,
   `dark`, `sepia`, `ocean`, `forest`) with instant preview (saved only on
   submit), editable header/footer HTML and logo image, sitemap/downloads menu
-  toggles, items-per-page setting, CAPTCHA/provider/login settings, database
-  switch, and the change-password fieldset inside Settings.
+  toggles, items-per-page setting, mobile view menu position (slide from the
+  left / slide from the right, default right), CAPTCHA/provider/login settings,
+  database switch, and the change-password fieldset inside Settings.
 - **Public SPA**: `/`, `/category/{slug}`, `/article/{slug}`, `/page/{slug}`,
   `/search`, `/sitemap`, `/downloads`; Mujs.js sends
   `X-Requested-With: XMLHttpRequest`, and the server returns `<title>` plus the
