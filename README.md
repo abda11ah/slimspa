@@ -149,4 +149,4 @@ rebuilding the image; `storage/` and `lang/` persist across restarts.
 - `config/` — SQL schema/seed scripts (SQLite and MariaDB)
 - `lang/` — editable language files
 - `storage/` — runtime database/config/secrets/uploads/downloads (git-ignored, owner-only)
-- `Dockerfile`, `docker-compose.yml`, `Caddyfile` — FrankenPHP deployment
+- `docker-compose.yml` (with inline Dockerfile build), `Caddyfile` — FrankenPHP deployment
