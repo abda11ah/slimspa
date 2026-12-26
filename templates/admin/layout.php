@@ -78,6 +78,9 @@
 </main>
 <script src="/assets/oat.min.js"></script>
 <script src="/assets/app.js"></script>
-<?php if (!empty($trix)): ?><script src="/assets/trix.js"></script><?php endif; ?>
+<?php if (!empty($trix)): ?>
+<script src="/assets/trix-custom.js"></script>
+<script src="/assets/trix.js"></script>
+<?php endif; ?>
 </body>
 </html>
