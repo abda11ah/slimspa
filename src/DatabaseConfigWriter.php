@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace SlimSPA;
+namespace Fulguleaf;
 
 /**
  * Database configuration persistence (outside the database and web root).

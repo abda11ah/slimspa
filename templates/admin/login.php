@@ -13,7 +13,7 @@
       <label for="password"><?= $e($t('password')) ?></label>
       <input id="password" name="password" type="password" required autocomplete="current-password">
     </div>
-    <?php if (\SlimSPA\Settings::bool((string) ($settings['login_captcha_enabled'] ?? '0'))): ?>
+    <?php if (\Fulguleaf\Settings::bool((string) ($settings['login_captcha_enabled'] ?? '0'))): ?>
       <?php if (($settings['captcha_provider'] ?? '') === 'hcaptcha' && !empty($settings['captcha_site_key'])): ?>
         <div class="h-captcha" data-sitekey="<?= $e($settings['captcha_site_key']) ?>"></div>
         <script src="https://js.hcaptcha.com/1/api.js" async defer></script>

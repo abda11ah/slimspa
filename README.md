@@ -71,7 +71,7 @@ assets directly) and configures the FrankenPHP worker at `/app/index.php` with
 
 Dockge can manage this project directory as a Compose stack directly. For
 example, run Dockge locally with the project's parent directory as the stacks
-directory, then open the `slimspa` stack in the Dockge UI:
+directory, then open the `fulguleaf` stack in the Dockge UI:
 
 ```bash
 docker run -d --name dockge --restart unless-stopped -p 5001:5001 \

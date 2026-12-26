@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace SlimSPA;
+namespace Fulguleaf;
 
 /**
  * Owner-only CAPTCHA secrets store (storage/secrets.php) over DataFile.

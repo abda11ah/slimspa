@@ -17,9 +17,9 @@ declare(strict_types=1);
 $root = dirname(__DIR__);
 require $root . '/vendor/autoload.php';
 
-use SlimSPA\Config;
-use SlimSPA\Database;
-use SlimSPA\DatabaseException;
+use Fulguleaf\Config;
+use Fulguleaf\Database;
+use Fulguleaf\DatabaseException;
 
 $driver = 'sqlite';
 $force = false;

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace SlimSPA;
+namespace Fulguleaf;
 
 class NotFoundException extends AppException
 {

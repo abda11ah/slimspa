@@ -16,7 +16,7 @@
       <time class="text-light" datetime="<?= $e($article['published_at'] ?? $article['created_at'] ?? '') ?>"><?= $e($formatDate($article['published_at'] ?? $article['created_at'] ?? '', $locale)) ?></time>
     </p>
     <h1><?= $e($article['title']) ?></h1>
-    <div class="card rich-text"><?= \SlimSPA\RichText::sanitize((string) $article['body_html']) ?></div>
+    <div class="card rich-text"><?= \Fulguleaf\RichText::sanitize((string) $article['body_html']) ?></div>
   </article>
 
   <section id="comments" class="section-block">

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace SlimSPA;
+namespace Fulguleaf;
 
 /**
  * Atomic, safely-serialised PHP data file reader/writer shared by secrets,

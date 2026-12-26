@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace SlimSPA;
+namespace Fulguleaf;
 
 /**
  * Runtime configuration and path resolution. Test-only path overrides are

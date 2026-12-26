@@ -1,5 +1,5 @@
 {
-  "name": "slimspa/blog-cms",
+  "name": "fulguleaf/blog-cms",
   "description": "Lightweight multilingual blog CMS (Slim 4 + FrankenPHP + SQLite/MariaDB)",
   "type": "project",
   "license": "MIT",
@@ -13,7 +13,7 @@
   },
   "autoload": {
     "psr-4": {
-      "SlimSPA\\": "src/"
+      "Fulguleaf\\": "src/"
     },
     "files": [
       "src/helpers.php"

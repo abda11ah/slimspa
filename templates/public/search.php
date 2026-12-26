@@ -45,6 +45,6 @@
         </div>
       </section>
     <?php endif; ?>
-    <?= \SlimSPA\renderPagination((int) $page, (int) $totalPages, $pageUrl, (string) $t('search')) ?>
+    <?= \Fulguleaf\renderPagination((int) $page, (int) $totalPages, $pageUrl, (string) $t('search')) ?>
   <?php endif; ?>
 </main>

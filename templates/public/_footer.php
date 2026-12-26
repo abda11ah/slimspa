@@ -6,7 +6,7 @@ $currentQuery = $currentQuery ?? [];
 <footer class="site-footer">
   <div class="container">
     <?php if ($footerHtml !== ''): ?>
-      <div class="site-footer-extra"><?= \SlimSPA\RichText::sanitize($footerHtml) ?></div>
+      <div class="site-footer-extra"><?= \Fulguleaf\RichText::sanitize($footerHtml) ?></div>
     <?php endif; ?>
     <div class="hstack justify-between footer-inner">
       <div class="hstack footer-left">
@@ -16,7 +16,7 @@ $currentQuery = $currentQuery ?? [];
             <span class="visually-hidden"><?= $e($t('language')) ?></span>
             <select id="language-select" name="lang" data-language-switch aria-label="<?= $e($t('select_language')) ?>">
               <?php foreach (($locales ?? []) as $code): ?>
-                <option value="<?= $e(\SlimSPA\langSwitchUrl($switchPath, $currentQuery, $code)) ?>" data-locale="<?= $e($code) ?>"<?= $code === ($locale ?? '') ? ' selected' : '' ?>><?= $e(($localeLabel ?? static fn (string $c): string => strtoupper($c))($code)) ?></option>
+                <option value="<?= $e(\Fulguleaf\langSwitchUrl($switchPath, $currentQuery, $code)) ?>" data-locale="<?= $e($code) ?>"<?= $code === ($locale ?? '') ? ' selected' : '' ?>><?= $e(($localeLabel ?? static fn (string $c): string => strtoupper($c))($code)) ?></option>
               <?php endforeach; ?>
             </select>
           </label>

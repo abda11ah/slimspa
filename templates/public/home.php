@@ -14,7 +14,7 @@
               <?php if (!empty($featured['category_name'])): ?><span class="badge outline"><?= $e($featured['category_name']) ?></span><?php endif; ?>
             </p>
             <h2><a href="/article/<?= $e($featured['slug']) ?>?lang=<?= $e($locale) ?>"><?= $e($featured['title']) ?></a></h2>
-            <p class="text-light"><?= $e(\SlimSPA\excerpt((string) $featured['body_html'], 220)) ?></p>
+            <p class="text-light"><?= $e(\Fulguleaf\excerpt((string) $featured['body_html'], 220)) ?></p>
             <p class="post-meta text-light">
               <time datetime="<?= $e($featured['published_at'] ?? $featured['created_at'] ?? '') ?>"><?= $e($formatDate($featured['published_at'] ?? $featured['created_at'] ?? '', $locale)) ?></time>
             </p>
@@ -57,6 +57,6 @@
       <h2 class="section-block"><?= $e($t('latest_articles')) ?></h2>
     <?php endif; ?>
 
-    <?= \SlimSPA\renderPagination((int) $page, (int) $totalPages, $pageUrl, $t('latest_articles')) ?>
+    <?= \Fulguleaf\renderPagination((int) $page, (int) $totalPages, $pageUrl, $t('latest_articles')) ?>
   <?php endif; ?>
 </main>

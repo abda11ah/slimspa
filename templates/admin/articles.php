@@ -33,5 +33,5 @@
   </tbody>
 </table>
 </div>
-<?= \SlimSPA\renderPagination((int) $page, (int) $totalPages, $pageUrl, (string) $t('manage_articles')) ?>
+<?= \Fulguleaf\renderPagination((int) $page, (int) $totalPages, $pageUrl, (string) $t('manage_articles')) ?>
 <?php endif; ?>

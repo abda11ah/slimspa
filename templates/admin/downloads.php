@@ -18,7 +18,7 @@
     <tr>
       <td><?= $e($download['title']) ?></td>
       <td><?= $e($download['original_name']) ?></td>
-      <td><?= $e(\SlimSPA\formatBytes((int) $download['size'])) ?></td>
+      <td><?= $e(\Fulguleaf\formatBytes((int) $download['size'])) ?></td>
       <td class="hstack">
         <a href="/admin/downloads/<?= (int) $download['id'] ?>/edit?lang=<?= $e($locale) ?>"><?= $e($t('edit')) ?></a>
         <form method="post" action="/admin/downloads/<?= (int) $download['id'] ?>/delete?lang=<?= $e($locale) ?>" style="display:inline">
@@ -31,5 +31,5 @@
   </tbody>
 </table>
 </div>
-<?= \SlimSPA\renderPagination((int) $page, (int) $totalPages, $pageUrl, (string) $t('manage_downloads')) ?>
+<?= \Fulguleaf\renderPagination((int) $page, (int) $totalPages, $pageUrl, (string) $t('manage_downloads')) ?>
 <?php endif; ?>

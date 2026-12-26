@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace SlimSPA;
+namespace Fulguleaf;
 
 /**
  * Formats a stored UTC datetime using the per-language 'date_style' pattern.

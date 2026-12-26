@@ -32,6 +32,6 @@
         <?php endforeach; ?>
       </div>
     <?php endif; ?>
-    <?= \SlimSPA\renderPagination((int) $page, (int) $totalPages, $pageUrl, (string) $category['name']) ?>
+    <?= \Fulguleaf\renderPagination((int) $page, (int) $totalPages, $pageUrl, (string) $category['name']) ?>
   </section>
 </main>

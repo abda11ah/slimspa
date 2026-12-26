@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use SlimSPA\AppFactory;
+use Fulguleaf\AppFactory;
 use Slim\Psr7\Factory\ServerRequestFactory;
 use Slim\ResponseEmitter;
 
@@ -48,7 +48,7 @@ $handleRequest = static function () use ($root): void {
         while (ob_get_level() > 0) {
             ob_end_clean();
         }
-        $partial = \SlimSPA\wantsPartialRequest($_SERVER);
+        $partial = \Fulguleaf\wantsPartialRequest($_SERVER);
         http_response_code(500);
         header('Content-Type: text/html; charset=utf-8');
         if ($partial) {
